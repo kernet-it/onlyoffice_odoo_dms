@@ -18,3 +18,4 @@
   of the file
 - a shared link could change a file that a user had locked, and opened formats that cannot be edited, such as ODT or
   CSV, in edit mode
+- a user name with HTML could break out of the script of the editor page

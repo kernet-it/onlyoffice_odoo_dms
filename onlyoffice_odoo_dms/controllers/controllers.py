@@ -7,7 +7,6 @@ import re
 from urllib.parse import quote as url_quote
 from urllib.parse import urlencode as url_encode
 
-import markupsafe
 from werkzeug.exceptions import Forbidden
 
 from odoo import _, http
@@ -15,6 +14,7 @@ from odoo.exceptions import AccessError, ValidationError
 from odoo.http import request
 from odoo.tools import json_default
 from odoo.tools.binary import BinaryBytes
+from odoo.tools.json import scriptsafe
 
 from odoo.addons.onlyoffice_odoo.controllers.main import (
     OnlyofficeConnector,
@@ -86,8 +86,8 @@ class OnlyofficeDms_Connector(OnlyofficeConnector):
 
         force_view = mode == "view" or not has_write or not dms_file.oo_is_editable
         values = self._prepare_dms_editor_values(dms_file, oo_role, force_view=force_view)
-        values["editorConfig"] = markupsafe.Markup(json.dumps(values["editorConfig"]))
-        values["session_info"] = markupsafe.Markup(json.dumps(values["session_info"], default=json_default))
+        values["editorConfig"] = scriptsafe.dumps(values["editorConfig"])
+        values["session_info"] = scriptsafe.dumps(values["session_info"], default=json_default)
         return request.render("onlyoffice_odoo.onlyoffice_editor", values)
 
     # ----------------------------------------------------------
@@ -288,8 +288,8 @@ class OnlyofficeDms_Connector(OnlyofficeConnector):
             raise request.not_found()
 
         values = self._prepare_dms_shared_editor_values(dms_file, access_token, link_access)
-        values["editorConfig"] = markupsafe.Markup(json.dumps(values["editorConfig"]))
-        values["session_info"] = markupsafe.Markup(json.dumps(values["session_info"], default=json_default))
+        values["editorConfig"] = scriptsafe.dumps(values["editorConfig"])
+        values["session_info"] = scriptsafe.dumps(values["session_info"], default=json_default)
         return request.render("onlyoffice_odoo.onlyoffice_editor", values)
 
     # ----------------------------------------------------------

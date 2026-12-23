@@ -187,6 +187,15 @@ class TestDmsControllers(HttpCase):
 
         self.assertEqual(response.status_code, 403)
 
+    def test_editor_page_escapes_the_user_name(self):
+        self.editor.name = "</script><script>alert(1)</script>"
+        self.authenticate("oo_dms_editor", "oo_dms_editor")
+
+        response = self.url_open(f"/onlyoffice/dms/editor/{self.dms_file.id}")
+
+        self.assertNotIn("<script>alert(1)", response.text)
+        self.assertEqual(self._editor_config(response)["editorConfig"]["user"]["name"], self.editor.name)
+
     def test_content_is_the_stored_file(self):
         response = self.url_open(self._content_url(self.editor))
 
