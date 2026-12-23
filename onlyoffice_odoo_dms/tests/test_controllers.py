@@ -111,6 +111,17 @@ class TestDmsControllers(HttpCase):
         self.assertEqual(base64.b64decode(self.dms_file.content), b"new content")
         self.assertEqual(self.dms_file.oo_version, 1)
 
+    def test_editor_pages_escape_the_user_name(self):
+        self.directory.oo_link_access = "edit"
+        self.editor.name = "Test <b>Editor</b>"
+        self.authenticate("oo_dms_editor", "oo_dms_editor")
+
+        for url in (f"/onlyoffice/dms/editor/{self.dms_file.id}", self._shared_editor_url()):
+            with self.subTest(url=url):
+                response = self.url_open(url)
+                self.assertNotIn("<b>Editor", response.text)
+                self.assertEqual(self._editor_config(response)["editorConfig"]["user"]["name"], self.editor.name)
+
     def test_shared_editor_saves_with_the_access_token_of_the_file(self):
         self.directory.oo_link_access = "edit"
 
