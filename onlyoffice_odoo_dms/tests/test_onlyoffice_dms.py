@@ -4,6 +4,7 @@
 import base64
 
 from odoo.exceptions import AccessError
+from odoo.fields import Command
 from odoo.tests import TransactionCase, new_test_user, tagged
 
 from odoo.addons.onlyoffice_odoo_dms.models.onlyoffice_dms_access import (
@@ -191,7 +192,12 @@ class TestOnlyofficeDmsRoleAccess(TransactionCase):
         )
         groups = cls.env["dms.access.group"].create(
             [
-                {"name": "Test OO Writers", "perm_write": True, "explicit_user_ids": [(6, 0, cls.writer.ids)]},
+                {
+                    "name": "Test OO Writers",
+                    "perm_create": True,
+                    "perm_write": True,
+                    "explicit_user_ids": [(6, 0, cls.writer.ids)],
+                },
                 {"name": "Test OO Readers", "explicit_user_ids": [(6, 0, cls.reader.ids)]},
             ]
         )
@@ -275,3 +281,40 @@ class TestOnlyofficeDmsRoleAccess(TransactionCase):
     def test_a_role_does_not_move_to_a_file_that_the_user_cannot_write(self):
         with self.assertRaises(AccessError):
             self.role.with_user(self.writer).file_id = self.private_file.id
+
+    def _create_file_with_role_lines(self, name, commands):
+        return self.env["dms.file"].create(
+            {
+                "name": name,
+                "directory_id": self.dms_file.directory_id.id,
+                "content": base64.b64encode(b"PK\x03\x04"),
+                "oo_user_access_ids": commands,
+            }
+        )
+
+    def test_a_user_who_can_write_the_folder_creates_a_file_with_role_lines(self):
+        roles = [(self.writer, "edit"), (self.outsider, "none")]
+
+        with self.with_user(self.writer.login):
+            new_file = self._create_file_with_role_lines(
+                "new.docx",
+                [Command.create({"user_id": user.id, "role": role}) for user, role in roles],
+            )
+
+        self.assertRecordValues(
+            new_file.oo_user_access_ids,
+            [{"user_id": user.id, "role": role, "create_uid": self.writer.id} for user, role in roles],
+        )
+
+    def test_a_new_file_writes_role_lines_with_the_rights_of_the_user(self):
+        commands = {
+            "update": lambda role: Command.update(role.id, {"role": "edit"}),
+            "delete": lambda role: Command.delete(role.id),
+            "unlink": lambda role: Command.unlink(role.id),
+            "link": lambda role: Command.link(role.id),
+            "set": lambda role: Command.set(role.ids),
+        }
+        for name, command in commands.items():
+            role = self.role.copy({"file_id": self.private_file.copy().id})
+            with self.subTest(command=name), self.with_user(self.writer.login), self.assertRaises(AccessError):
+                self._create_file_with_role_lines(f"{name}.docx", [command(role)])
