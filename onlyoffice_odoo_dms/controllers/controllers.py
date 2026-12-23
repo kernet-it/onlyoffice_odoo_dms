@@ -280,7 +280,7 @@ class OnlyofficeDms_Connector(OnlyofficeConnector):
         if not access_token or not dms_file.check_access_token(access_token):
             return request.not_found()
 
-        link_access = dms_file.get_oo_effective_link_access()
+        link_access = self._get_dms_shared_role(dms_file)
         if link_access == "none":
             raise Forbidden()
 
@@ -317,7 +317,7 @@ class OnlyofficeDms_Connector(OnlyofficeConnector):
             if not access_token or not dms_file.check_access_token(access_token):
                 raise Exception(f"Invalid access token for DMS file {file_id}")
 
-            if dms_file.get_oo_effective_link_access() in ("none", "view"):
+            if self._get_dms_shared_role(dms_file) in ("none", "view"):
                 raise Exception(f"No write access via share link for file {file_id}")
 
             if jwt_utils.is_jwt_enabled(request.env):
@@ -358,6 +358,14 @@ class OnlyofficeDms_Connector(OnlyofficeConnector):
     # ----------------------------------------------------------
     # Private helpers
     # ----------------------------------------------------------
+
+    @staticmethod
+    def _get_dms_shared_role(dms_file):
+        """Return the share link role: at most "view" for a locked file or a format that cannot be edited."""
+        role = dms_file.get_oo_effective_link_access()
+        if role != "none" and (dms_file.is_locked or not dms_file.oo_is_editable):
+            return "view"
+        return role
 
     def _prepare_dms_editor_values(self, dms_file, oo_role, force_view=False):
         """Build the template context dict for the ONLYOFFICE editor page."""

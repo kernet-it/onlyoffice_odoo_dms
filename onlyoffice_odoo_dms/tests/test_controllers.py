@@ -129,6 +129,26 @@ class TestDmsControllers(HttpCase):
             with self.subTest(access_token=access_token):
                 self._assert_not_saved(self._share_callback_url(access_token))
 
+    def test_share_link_does_not_change_a_locked_file(self):
+        self.directory.oo_link_access = "edit"
+        self.dms_file.locked_by = self.env.ref("base.user_admin")
+
+        config = self._editor_config(self.url_open(self._shared_editor_url()))
+
+        self.assertEqual(config["editorConfig"]["mode"], "view")
+        self.assertNotIn("callbackUrl", config["editorConfig"])
+        self._assert_not_saved(self._share_callback_url(self.dms_file.access_token))
+
+    def test_share_link_does_not_change_a_format_that_cannot_be_edited(self):
+        self.directory.oo_link_access = "edit"
+        self.dms_file.name = "test_document.odt"
+
+        config = self._editor_config(self.url_open(self._shared_editor_url()))
+
+        self.assertEqual(config["editorConfig"]["mode"], "view")
+        self.assertNotIn("callbackUrl", config["editorConfig"])
+        self._assert_not_saved(self._share_callback_url(self.dms_file.access_token))
+
     def test_the_creator_of_a_document_gets_the_editor_role(self):
         self.authenticate("oo_dms_editor", "oo_dms_editor")
 
