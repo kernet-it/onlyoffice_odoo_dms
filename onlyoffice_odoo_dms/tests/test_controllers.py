@@ -5,6 +5,7 @@ import io
 import json
 import re
 from unittest.mock import patch
+from urllib.parse import urlsplit
 
 from odoo.tests import HttpCase, new_test_user, tagged
 from odoo.tools import mute_logger
@@ -58,12 +59,11 @@ class TestDmsControllers(HttpCase):
                 "group_ids": [(6, 0, (cls.editors | readers).ids)],
             }
         )
-        cls.dms_file = cls.env["dms.file"].create(
-            {
-                "name": "test_document.docx",
-                "directory_id": cls.directory.id,
-                "content": BinaryBytes(ORIGINAL),
-            }
+        cls.dms_file, cls.other_file = cls.env["dms.file"].create(
+            [
+                {"name": name, "directory_id": cls.directory.id, "content": BinaryBytes(ORIGINAL)}
+                for name in ("test_document.docx", "other_document.docx")
+            ]
         )
 
     def _user_token(self, user):
@@ -72,6 +72,10 @@ class TestDmsControllers(HttpCase):
     def _editor_config(self, response):
         self.assertEqual(response.status_code, 200)
         return json.loads(re.search(r"var config = (.*);\n", response.text).group(1))
+
+    @staticmethod
+    def _path(url):
+        return urlsplit(url)._replace(scheme="", netloc="").geturl()
 
     def _post_save(self, url, headers=None, **body):
         body = {"status": 2, "url": "http://docserver/cache/files/new.docx", **body}
@@ -243,6 +247,67 @@ class TestDmsControllers(HttpCase):
         self.assertEqual(response.status_code, 200, response.text)
         urlopen.assert_called_once_with("http://docserver/cache/files/signed.docx")
         self.assertEqual(self.dms_file.content.content, b"new content")
+
+    def test_shared_editor_gives_the_docserver_a_url_that_serves_the_file(self):
+        self.directory.oo_link_access = "edit"
+        access_token = self.dms_file._portal_ensure_token()
+
+        config = self._editor_config(
+            self.url_open(f"/onlyoffice/dms/share/{self.dms_file.id}/?access_token={access_token}")
+        )
+
+        self.assertEqual(config["editorConfig"]["mode"], "edit")
+        self.assertEqual(self.url_open(self._path(config["document"]["url"])).content, ORIGINAL)
+        response, _urlopen = self._post_save(self._path(config["editorConfig"]["callbackUrl"]))
+        self.assertEqual(response.json(), {"error": 0})
+        self.assertEqual(self.dms_file.content.content, b"new content")
+
+    def test_shared_editor_needs_the_access_token_of_the_file(self):
+        self.directory.oo_link_access = "edit"
+        other_token = self.other_file._portal_ensure_token()
+
+        for query in ("", "?access_token=wrong", f"?access_token={other_token}"):
+            with self.subTest(query=query):
+                response = self.url_open(f"/onlyoffice/dms/share/{self.dms_file.id}/{query}")
+                self.assertEqual(response.status_code, 404)
+
+    def test_shared_editor_is_refused_without_a_link_role(self):
+        access_token = self.dms_file._portal_ensure_token()
+
+        response = self.url_open(f"/onlyoffice/dms/share/{self.dms_file.id}/?access_token={access_token}")
+
+        self.assertEqual(response.status_code, 403)
+
+    def test_share_callback_needs_the_access_token_of_the_file(self):
+        self.directory.oo_link_access = "edit"
+        other_token = self.other_file._portal_ensure_token()
+        callback = f"/onlyoffice/dms/share/callback/{self.dms_file.id}/{self._user_token(self.outsider)}"
+
+        for query in ("", "?access_token=wrong", f"?access_token={other_token}"):
+            with self.subTest(query=query):
+                self._assert_not_saved(callback + query)
+
+    def test_share_callback_needs_the_docserver_signature_when_jwt_is_enabled(self):
+        config_utils.set_jwt_secret(self.env, DOCSERVER_SECRET)
+        self.directory.oo_link_access = "edit"
+        access_token = self.dms_file._portal_ensure_token()
+        callback = f"/onlyoffice/dms/share/callback/{self.dms_file.id}/{self._user_token(self.outsider)}"
+        saved = {"status": 2, "url": "http://docserver/cache/files/signed.docx"}
+
+        self._assert_not_saved(f"{callback}?access_token={access_token}")
+        response, urlopen = self._post_save(
+            f"{callback}?access_token={access_token}", token=jwt_utils.encode_payload(self.env, saved)
+        )
+
+        self.assertEqual(response.status_code, 200, response.text)
+        urlopen.assert_called_once_with("http://docserver/cache/files/signed.docx")
+
+    def test_share_callback_is_refused_for_a_view_link(self):
+        self.directory.oo_link_access = "view"
+        access_token = self.dms_file._portal_ensure_token()
+        callback = f"/onlyoffice/dms/share/callback/{self.dms_file.id}/{self._user_token(self.outsider)}"
+
+        self._assert_not_saved(f"{callback}?access_token={access_token}")
 
     def test_create_adds_a_blank_document_that_its_creator_edits(self):
         self.authenticate("oo_dms_editor", "oo_dms_editor")

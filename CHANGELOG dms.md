@@ -14,3 +14,5 @@
 ## Fixed
 
 - any internal user could read, change and delete the ONLYOFFICE roles of every file
+- the editor of a shared link could not load the file, and a save through a shared link did not check the access token
+  of the file
