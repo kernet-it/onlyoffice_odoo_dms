@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!--
+  Copyright (C) 2026 Data Dance s.r.o., Ascensio System SIA
+  License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl.html).
+-->
+<odoo>
+  <record id="rule_file_access_user_read" model="ir.rule">
+    <field name="name">ONLYOFFICE roles: read with read access to the file</field>
+    <field name="model_id" ref="model_onlyoffice_dms_file_access_user" />
+    <field name="perm_read" eval="True" />
+    <field name="perm_create" eval="False" />
+    <field name="perm_write" eval="False" />
+    <field name="perm_unlink" eval="False" />
+    <field name="domain_force">[
+      '|', ('file_id.company_id', '=', False), ('file_id.company_id', 'in', company_ids),
+      ('file_id.permission_read', '=', user.id),
+    ]</field>
+  </record>
+
+  <record id="rule_file_access_user_change" model="ir.rule">
+    <field name="name">ONLYOFFICE roles: change with write access to the file</field>
+    <field name="model_id" ref="model_onlyoffice_dms_file_access_user" />
+    <field name="perm_read" eval="False" />
+    <field name="perm_create" eval="True" />
+    <field name="perm_write" eval="True" />
+    <field name="perm_unlink" eval="True" />
+    <field name="domain_force">[
+      '|', ('file_id.company_id', '=', False), ('file_id.company_id', 'in', company_ids),
+      '|', ('file_id.locked_by', '=', False), ('file_id.locked_by', '=', user.id),
+      ('file_id.permission_write', '=', user.id),
+    ]</field>
+  </record>
+</odoo>

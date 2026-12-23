@@ -84,6 +84,7 @@ class OnlyofficeDmsFileAccessUser(models.Model):
 
     _name = "onlyoffice.dms.file.access.user"
     _description = "ONLYOFFICE DMS Per-User File Access"
+    _allow_sudo_commands = False
 
     file_id = fields.Many2one(
         "dms.file",
@@ -139,6 +140,12 @@ class OnlyofficeDmsFileAccessUser(models.Model):
             "A user can only have one ONLYOFFICE role per DMS file.",
         )
     ]
+
+    def write(self, vals):
+        result = super().write(vals)
+        if "file_id" in vals:
+            self.check_access("write")
+        return result
 
     @api.depends("file_id", "user_id")
     def _compute_oo_dir_role(self):

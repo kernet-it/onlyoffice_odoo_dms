@@ -6,13 +6,14 @@ import json
 import logging
 import re
 from urllib.parse import quote as url_quote
+from urllib.parse import urlencode as url_encode
 
-import markupsafe
 from werkzeug.exceptions import Forbidden
 
 from odoo import _, http
 from odoo.exceptions import AccessError, ValidationError
 from odoo.http import request
+from odoo.tools.json import scriptsafe
 
 from odoo.addons.onlyoffice_odoo.controllers.main import (
     OnlyofficeConnector,
@@ -84,8 +85,8 @@ class OnlyofficeDms_Connector(OnlyofficeConnector):
 
         force_view = mode == "view" or not has_write
         values = self._prepare_dms_editor_values(dms_file, oo_role, force_view=force_view)
-        values["editorConfig"] = markupsafe.Markup(json.dumps(values["editorConfig"]))
-        values["session_info"] = markupsafe.Markup(json.dumps(values["session_info"]))
+        values["editorConfig"] = scriptsafe.dumps(values["editorConfig"])
+        values["session_info"] = scriptsafe.dumps(values["session_info"])
         return request.render("onlyoffice_odoo.onlyoffice_editor", values)
 
     # ----------------------------------------------------------
@@ -238,7 +239,7 @@ class OnlyofficeDms_Connector(OnlyofficeConnector):
                 )
 
                 # Bootstrap ONLYOFFICE access: creator gets edit, everyone else none
-                request.env["onlyoffice.dms.file.access.user"].create(
+                request.env["onlyoffice.dms.file.access.user"].sudo().create(
                     {
                         "file_id": dms_file.id,
                         "user_id": request.env.user.id,
@@ -279,7 +280,7 @@ class OnlyofficeDms_Connector(OnlyofficeConnector):
         if not access_token or not dms_file.check_access_token(access_token):
             return request.not_found()
 
-        link_access = dms_file.get_oo_effective_link_access()
+        link_access = self._get_dms_shared_role(dms_file)
         if link_access == "none":
             raise Forbidden()
 
@@ -287,8 +288,8 @@ class OnlyofficeDms_Connector(OnlyofficeConnector):
             return request.not_found()
 
         values = self._prepare_dms_shared_editor_values(dms_file, access_token, link_access)
-        values["editorConfig"] = markupsafe.Markup(json.dumps(values["editorConfig"]))
-        values["session_info"] = markupsafe.Markup(json.dumps(values["session_info"]))
+        values["editorConfig"] = scriptsafe.dumps(values["editorConfig"])
+        values["session_info"] = scriptsafe.dumps(values["session_info"])
         return request.render("onlyoffice_odoo.onlyoffice_editor", values)
 
     # ----------------------------------------------------------
@@ -302,7 +303,7 @@ class OnlyofficeDms_Connector(OnlyofficeConnector):
         type="http",
         csrf=False,
     )
-    def dms_share_callback(self, file_id, oo_security_token, **kwargs):
+    def dms_share_callback(self, file_id, oo_security_token, access_token=None, **kwargs):
         """Save callback for DMS files accessed via portal access token."""
         response_json = {"error": 0}
         try:
@@ -313,7 +314,10 @@ class OnlyofficeDms_Connector(OnlyofficeConnector):
             if not dms_file.exists():
                 raise Exception(f"DMS file not found: {file_id}")
 
-            if dms_file.get_oo_effective_link_access() in ("none", "view"):
+            if not access_token or not dms_file.check_access_token(access_token):
+                raise Exception(f"Invalid access token for DMS file {file_id}")
+
+            if self._get_dms_shared_role(dms_file) in ("none", "view"):
                 raise Exception(f"No write access via share link for file {file_id}")
 
             if jwt_utils.is_jwt_enabled(request.env):
@@ -354,6 +358,14 @@ class OnlyofficeDms_Connector(OnlyofficeConnector):
     # ----------------------------------------------------------
     # Private helpers
     # ----------------------------------------------------------
+
+    @staticmethod
+    def _get_dms_shared_role(dms_file):
+        """Return the share link role: at most "view" for a locked file or a format that cannot be edited."""
+        role = dms_file.get_oo_effective_link_access()
+        if role != "none" and (dms_file.is_locked or not dms_file.oo_is_editable):
+            return "view"
+        return role
 
     def _prepare_dms_editor_values(self, dms_file, oo_role, force_view=False):
         """Build the template context dict for the ONLYOFFICE editor page."""
@@ -441,6 +453,7 @@ class OnlyofficeDms_Connector(OnlyofficeConnector):
 
         if isinstance(access_token, bytes):
             access_token = access_token.decode("utf-8")
+        access_query = url_encode({"access_token": access_token})
 
         document_type = file_utils.get_file_type(filename)
         is_mobile = bool(
@@ -458,7 +471,7 @@ class OnlyofficeDms_Connector(OnlyofficeConnector):
             "documentType": document_type,
             "document": {
                 "title": filename,
-                "url": odoo_url + f"my/dms/file/{dms_file.id}/download",
+                "url": odoo_url + f"my/dms/file/{dms_file.id}/download?{access_query}",
                 "fileType": file_utils.get_file_ext(filename),
                 "key": key,
                 "permissions": {},
@@ -486,7 +499,7 @@ class OnlyofficeDms_Connector(OnlyofficeConnector):
             if isinstance(security_token, bytes):
                 security_token = security_token.decode("utf-8")
             root_config["editorConfig"]["callbackUrl"] = (
-                odoo_url + f"onlyoffice/dms/share/callback/{dms_file.id}/{security_token}"
+                odoo_url + f"onlyoffice/dms/share/callback/{dms_file.id}/{security_token}?{access_query}"
             )
 
         if jwt_utils.is_jwt_enabled(request.env):
