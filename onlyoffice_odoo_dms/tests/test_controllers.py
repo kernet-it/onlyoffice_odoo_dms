@@ -55,6 +55,10 @@ class TestDmsControllers(HttpCase):
             ]
         )
 
+    @staticmethod
+    def _path(url):
+        return urlsplit(url)._replace(scheme="", netloc="").geturl()
+
     def _editor_config(self, response):
         self.assertEqual(response.status_code, 200)
         return json.loads(re.search(r"var config = (.*);\n", response.text).group(1))
@@ -122,13 +126,18 @@ class TestDmsControllers(HttpCase):
                 self.assertNotIn("<b>Editor", response.text)
                 self.assertEqual(self._editor_config(response)["editorConfig"]["user"]["name"], self.editor.name)
 
+    def test_shared_editor_opens_the_content_of_the_file_for_a_visitor(self):
+        for link_access in ("view", "edit"):
+            with self.subTest(link_access=link_access):
+                self.directory.oo_link_access = link_access
+                config = self._editor_config(self.url_open(self._shared_editor_url()))
+                self.assertEqual(self.url_open(self._path(config["document"]["url"])).content, ORIGINAL)
+
     def test_shared_editor_saves_with_the_access_token_of_the_file(self):
         self.directory.oo_link_access = "edit"
 
         config = self._editor_config(self.url_open(self._shared_editor_url()))
-        response = self._post_save(
-            urlsplit(config["editorConfig"]["callbackUrl"])._replace(scheme="", netloc="").geturl()
-        )
+        response = self._post_save(self._path(config["editorConfig"]["callbackUrl"]))
 
         self.assertEqual(response.json(), {"error": 0})
         self.assertEqual(base64.b64decode(self.dms_file.content), b"new content")

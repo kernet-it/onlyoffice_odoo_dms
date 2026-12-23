@@ -453,6 +453,7 @@ class OnlyofficeDms_Connector(OnlyofficeConnector):
 
         if isinstance(access_token, bytes):
             access_token = access_token.decode("utf-8")
+        access_query = url_encode({"access_token": access_token})
 
         document_type = file_utils.get_file_type(filename)
         is_mobile = bool(
@@ -470,7 +471,7 @@ class OnlyofficeDms_Connector(OnlyofficeConnector):
             "documentType": document_type,
             "document": {
                 "title": filename,
-                "url": odoo_url + f"my/dms/file/{dms_file.id}/download",
+                "url": odoo_url + f"my/dms/file/{dms_file.id}/download?{access_query}",
                 "fileType": file_utils.get_file_ext(filename),
                 "key": key,
                 "permissions": {},
@@ -498,9 +499,7 @@ class OnlyofficeDms_Connector(OnlyofficeConnector):
             if isinstance(security_token, bytes):
                 security_token = security_token.decode("utf-8")
             root_config["editorConfig"]["callbackUrl"] = (
-                odoo_url
-                + f"onlyoffice/dms/share/callback/{dms_file.id}/{security_token}?"
-                + url_encode({"access_token": access_token})
+                odoo_url + f"onlyoffice/dms/share/callback/{dms_file.id}/{security_token}?{access_query}"
             )
 
         if jwt_utils.is_jwt_enabled(request.env):
