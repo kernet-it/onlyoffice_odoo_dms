@@ -3,6 +3,7 @@
 
 from psycopg2 import IntegrityError
 
+from odoo.exceptions import AccessError
 from odoo.tests import TransactionCase, new_test_user, tagged
 from odoo.tools import mute_logger
 from odoo.tools.binary import BinaryBytes
@@ -229,6 +230,37 @@ class TestOnlyofficeDmsRoleResolution(TransactionCase):
 
         self.assertEqual(self.dms_file.get_oo_role_for_user(self.member), "view")
         self.assertEqual(override.oo_dir_role, "commenter")
+
+    def test_only_a_user_who_can_write_the_file_changes_its_roles(self):
+        self._override("view")
+        reader = new_test_user(self.env, login="oo_role_reader", groups="base.group_user,dms.group_dms_user")
+        self.viewers.explicit_user_ids = reader
+        self.env.invalidate_all()
+
+        def roles_as(user):
+            roles = self.env["onlyoffice.dms.file.access.user"].with_user(user)
+            return roles.search([("file_id", "=", self.dms_file.id)])
+
+        self.assertFalse(roles_as(self.outsider))
+        for user in (self.outsider, reader):
+            with self.subTest(user=user.login), self.assertRaises(AccessError):
+                roles_as(user).create({"file_id": self.dms_file.id, "user_id": user.id, "role": "none"})
+        self.assertEqual(roles_as(reader).role, "view")
+        with self.assertRaises(AccessError):
+            roles_as(reader).role = "none"
+        with self.assertRaises(AccessError):
+            roles_as(reader).unlink()
+        roles_as(self.member).role = "commenter"
+        self.assertEqual(self.dms_file.get_oo_role_for_user(self.member), "commenter")
+
+    def test_a_role_does_not_move_to_a_file_that_the_user_cannot_write(self):
+        private_directory = self.dms_file.directory_id.copy({"name": "Test OO Private Directory", "group_ids": False})
+        private_file = self.dms_file.copy({"directory_id": private_directory.id})
+        role = self._override("none").with_user(self.member)
+        self.env.invalidate_all()
+
+        with self.assertRaises(AccessError):
+            role.file_id = private_file.id
 
     def test_a_user_without_dms_access_has_no_role(self):
         self.assertEqual(self.dms_file.get_oo_role_for_user(self.outsider), "none")

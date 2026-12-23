@@ -10,3 +10,7 @@
 - collaboration editing
 - sharing permissions
 - compatible with Odoo 20
+
+## Fixed
+
+- any internal user could read, change and delete the ONLYOFFICE roles of every file

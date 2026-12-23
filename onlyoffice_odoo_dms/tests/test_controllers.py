@@ -266,6 +266,15 @@ class TestDmsControllers(HttpCase):
         self.assertTrue(result["error"])
         self.assertFalse(self.env["dms.file"].search_count([("name", "=", "Blank.docx")]))
 
+    def test_create_needs_only_dms_create_access(self):
+        self.editors.perm_write = False
+        self.authenticate("oo_dms_editor", "oo_dms_editor")
+
+        result = json.loads(self._create("docx"))
+
+        self.assertIsNone(result["error"])
+        self.assertTrue(self.env["dms.file"].browse(result["file_id"]).exists())
+
     def test_create_needs_a_session(self):
         with mute_logger("odoo.http"):
             response = self.url_open(
