@@ -1,9 +1,8 @@
 # Copyright (C) 2026 Data Dance s.r.o., Ascensio System SIA
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0-standalone.html).
 
-import base64
-
 from odoo.tests import TransactionCase, tagged
+from odoo.tools.binary import BinaryBytes
 
 from odoo.addons.onlyoffice_odoo_dms.models.onlyoffice_dms_access import (
     _ROLES_ALL,
@@ -78,7 +77,7 @@ class TestOnlyofficeDmsFileAccessUser(TransactionCase):
             {
                 "name": "test_document.docx",
                 "directory_id": cls.directory.id,
-                "content": base64.b64encode(b"PK\x03\x04"),
+                "content": BinaryBytes(b"PK\x03\x04"),
             }
         )
 
@@ -110,7 +109,7 @@ class TestOnlyofficeDmsFileAccessUser(TransactionCase):
             {
                 "name": "unique_test.docx",
                 "directory_id": self.directory.id,
-                "content": base64.b64encode(b"PK\x03\x04"),
+                "content": BinaryBytes(b"PK\x03\x04"),
             }
         )
         self.env["onlyoffice.dms.file.access.user"].create(
@@ -140,7 +139,7 @@ class TestOnlyofficeDmsFileAccessUser(TransactionCase):
             {
                 "name": "archive.xyz_not_supported",
                 "directory_id": self.directory.id,
-                "content": base64.b64encode(b"data"),
+                "content": BinaryBytes(b"data"),
             }
         )
         self.assertFalse(unknown_file.oo_is_editable)

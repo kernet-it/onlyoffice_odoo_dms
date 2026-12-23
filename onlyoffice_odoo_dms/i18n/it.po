@@ -20,19 +20,19 @@ msgstr ""
 #. module: onlyoffice_odoo_dms
 #: model_terms:ir.ui.view,arch_db:onlyoffice_odoo_dms.view_dms_file_kanban_onlyoffice
 msgid ""
-"<i class=\"fa fa-eye me-1\"/>\n"
+"<i class=\"oi me-1\" data-icon=\"visibility\" role=\"img\" aria-hidden=\"true\"/>\n"
 "                        Preview in ONLYOFFICE"
 msgstr ""
-"<i class=\"fa fa-eye me-1\"/>\n"
+"<i class=\"oi me-1\" data-icon=\"visibility\" role=\"img\" aria-hidden=\"true\"/>\n"
 "                        Anteprima in ONLYOFFICE"
 
 #. module: onlyoffice_odoo_dms
 #: model_terms:ir.ui.view,arch_db:onlyoffice_odoo_dms.view_dms_file_kanban_onlyoffice
 msgid ""
-"<i class=\"fa fa-pencil me-1\"/>\n"
+"<i class=\"oi oi-filled me-1\" data-icon=\"edit\" role=\"img\" aria-hidden=\"true\"/>\n"
 "                        Edit in ONLYOFFICE"
 msgstr ""
-"<i class=\"fa fa-pencil me-1\"/>\n"
+"<i class=\"oi oi-filled me-1\" data-icon=\"edit\" role=\"img\" aria-hidden=\"true\"/>\n"
 "                        Modifica in ONLYOFFICE"
 
 #. module: onlyoffice_odoo_dms

@@ -1,7 +1,6 @@
 # Copyright (C) 2026 Data Dance s.r.o., Ascensio System SIA
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0-standalone.html).
 
-import base64
 import json
 import logging
 import re
@@ -13,6 +12,8 @@ from werkzeug.exceptions import Forbidden
 from odoo import _, http
 from odoo.exceptions import AccessError, ValidationError
 from odoo.http import request
+from odoo.tools import json_default
+from odoo.tools.binary import BinaryBytes
 
 from odoo.addons.onlyoffice_odoo.controllers.main import (
     OnlyofficeConnector,
@@ -58,7 +59,7 @@ class OnlyofficeDms_Connector(OnlyofficeConnector):
         dms_file = request.env["dms.file"].browse(file_id)
 
         if not dms_file.exists():
-            return request.not_found()
+            raise request.not_found()
 
         # Block if locked by another user (better UX, write will fail anyway)
         if dms_file.is_locked and dms_file.locked_by.id != request.env.user.id:
@@ -70,7 +71,7 @@ class OnlyofficeDms_Connector(OnlyofficeConnector):
             raise Forbidden() from err
 
         if not file_utils.can_view(dms_file.name):
-            return request.not_found()
+            raise request.not_found()
 
         oo_role = dms_file.get_oo_role_for_user(request.env.user)
         if oo_role == "none":
@@ -85,7 +86,7 @@ class OnlyofficeDms_Connector(OnlyofficeConnector):
         force_view = mode == "view" or not has_write
         values = self._prepare_dms_editor_values(dms_file, oo_role, force_view=force_view)
         values["editorConfig"] = markupsafe.Markup(json.dumps(values["editorConfig"]))
-        values["session_info"] = markupsafe.Markup(json.dumps(values["session_info"]))
+        values["session_info"] = markupsafe.Markup(json.dumps(values["session_info"], default=json_default))
         return request.render("onlyoffice_odoo.onlyoffice_editor", values)
 
     # ----------------------------------------------------------
@@ -103,15 +104,15 @@ class OnlyofficeDms_Connector(OnlyofficeConnector):
         dms_file = request.env["dms.file"].with_user(user).browse(file_id)
 
         if not dms_file.exists():
-            return request.not_found()
+            raise request.not_found()
 
         if access_token and not dms_file.check_access_token(access_token):
-            return request.not_found()
+            raise request.not_found()
 
         try:
             dms_file.check_access("read")
-        except AccessError:
-            return request.not_found()
+        except AccessError as err:
+            raise request.not_found() from err
 
         if jwt_utils.is_jwt_enabled(request.env):
             token = request.httprequest.headers.get(config_utils.get_jwt_header(request.env), "")
@@ -122,17 +123,16 @@ class OnlyofficeDms_Connector(OnlyofficeConnector):
                 raise Exception("Expected JWT from ONLYOFFICE Docs server")
             jwt_utils.decode_token(request.env, token)
 
-        content = dms_file.sudo().content
+        content = dms_file.sudo().content.content
         if not content:
-            return request.not_found()
+            raise request.not_found()
 
-        binary = base64.b64decode(content)
         return request.make_response(
-            binary,
+            content,
             headers=[
                 ("Content-Type", dms_file.mimetype or "application/octet-stream"),
                 ("Content-Disposition", f"attachment; filename*=UTF-8''{url_quote(dms_file.name, safe='')}"),
-                ("Content-Length", len(binary)),
+                ("Content-Length", len(content)),
             ],
         )
 
@@ -184,7 +184,7 @@ class OnlyofficeDms_Connector(OnlyofficeConnector):
                 new_bytes = onlyoffice_urlopen(file_url).read()
                 dms_file.with_user(user).write(
                     {
-                        "content": base64.encodebytes(new_bytes),
+                        "content": BinaryBytes(new_bytes),
                         "oo_version": dms_file.oo_version + 1,
                     }
                 )
@@ -212,7 +212,7 @@ class OnlyofficeDms_Connector(OnlyofficeConnector):
         "/onlyoffice/dms/file/create",
         auth="user",
         methods=["POST"],
-        type="json",
+        type="jsonrpc",
     )
     def post_dms_file_create(self, directory_id, supported_format, title):
         """
@@ -233,7 +233,7 @@ class OnlyofficeDms_Connector(OnlyofficeConnector):
                     {
                         "name": f"{title}.{supported_format}",
                         "directory_id": int(directory_id),
-                        "content": base64.encodebytes(file_data),
+                        "content": BinaryBytes(file_data),
                     }
                 )
 
@@ -274,21 +274,21 @@ class OnlyofficeDms_Connector(OnlyofficeConnector):
         dms_file = request.env["dms.file"].sudo().browse(file_id)
 
         if not dms_file.exists():
-            return request.not_found()
+            raise request.not_found()
 
         if not access_token or not dms_file.check_access_token(access_token):
-            return request.not_found()
+            raise request.not_found()
 
         link_access = dms_file.get_oo_effective_link_access()
         if link_access == "none":
             raise Forbidden()
 
         if not file_utils.can_view(dms_file.name):
-            return request.not_found()
+            raise request.not_found()
 
         values = self._prepare_dms_shared_editor_values(dms_file, access_token, link_access)
         values["editorConfig"] = markupsafe.Markup(json.dumps(values["editorConfig"]))
-        values["session_info"] = markupsafe.Markup(json.dumps(values["session_info"]))
+        values["session_info"] = markupsafe.Markup(json.dumps(values["session_info"], default=json_default))
         return request.render("onlyoffice_odoo.onlyoffice_editor", values)
 
     # ----------------------------------------------------------
@@ -334,7 +334,7 @@ class OnlyofficeDms_Connector(OnlyofficeConnector):
                 new_bytes = onlyoffice_urlopen(file_url).read()
                 dms_file.with_user(user).sudo().write(
                     {
-                        "content": base64.encodebytes(new_bytes),
+                        "content": BinaryBytes(new_bytes),
                         "oo_version": dms_file.oo_version + 1,
                     }
                 )

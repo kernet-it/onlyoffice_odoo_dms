@@ -1,13 +1,13 @@
 # Copyright (C) 2026 Data Dance s.r.o., Ascensio System SIA
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0-standalone.html).
 
-import base64
 import io
 import json
 import re
 from unittest.mock import patch
 
 from odoo.tests import HttpCase, new_test_user, tagged
+from odoo.tools.binary import BinaryBytes
 
 from odoo.addons.onlyoffice_odoo.utils import config_constants, config_utils, jwt_utils
 
@@ -24,7 +24,7 @@ class TestDmsControllers(HttpCase):
         super().setUpClass()
         config_utils.set_jwt_secret(cls.env, "")
         # A preset secret: get_internal_jwt_secret otherwise generates one and commits the test transaction.
-        cls.env["ir.config_parameter"].sudo().set_param(config_constants.INTERNAL_JWT_SECRET, INTERNAL_SECRET)
+        cls.env["ir.config_parameter"].sudo().set_str(config_constants.INTERNAL_JWT_SECRET, INTERNAL_SECRET)
         cls.editor = new_test_user(cls.env, login="oo_dms_editor", groups="base.group_user,dms.group_dms_user")
         access_group = cls.env["dms.access.group"].create(
             {
@@ -48,7 +48,7 @@ class TestDmsControllers(HttpCase):
             {
                 "name": "test_document.docx",
                 "directory_id": directory.id,
-                "content": base64.b64encode(b"PK\x03\x04"),
+                "content": BinaryBytes(b"PK\x03\x04"),
             }
         )
 
@@ -80,5 +80,5 @@ class TestDmsControllers(HttpCase):
         self.assertEqual(response.json(), {"error": 0})
         urlopen.assert_called_once_with(body["url"])
         self.dms_file.invalidate_recordset()
-        self.assertEqual(base64.b64decode(self.dms_file.content), b"new content")
+        self.assertEqual(self.dms_file.content.content, b"new content")
         self.assertEqual(self.dms_file.oo_version, 1)

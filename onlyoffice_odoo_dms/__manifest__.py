@@ -5,14 +5,14 @@
     "author": "Data Dance s.r.o., ONLYOFFICE, Odoo Community Association (OCA)",
     "website": "https://github.com/OCA/dms",
     "category": "Document Management",
-    "version": "18.0.1.0.0",
+    "version": "20.0.1.0.0",
     "license": "LGPL-3",
     "development_status": "Production/Stable",
     "maintainers": ["ONLYOFFICE"],
     "support": "support@onlyoffice.com",
     "depends": ["onlyoffice_odoo", "dms"],
     "data": [
-        "security/ir.model.access.csv",
+        "security/ir.access.csv",
         "views/onlyoffice_dms_access_views.xml",
         "views/dms_directory_views.xml",
         "views/dms_file_views.xml",
@@ -29,7 +29,6 @@
     ],
     "assets": {
         "web.assets_backend": [
-            "onlyoffice_odoo_dms/static/src/css/dms_editor_action.css",
             "onlyoffice_odoo_dms/static/src/js/oo_role_select.js",
             "onlyoffice_odoo_dms/static/src/js/dms_editor_action.js",
             "onlyoffice_odoo_dms/static/src/xml/dms_editor_action.xml",

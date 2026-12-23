@@ -4,9 +4,11 @@
  * License LGPL-3.0 or later (https://www.gnuorg/licenses/agpl.html).
  */
 
-import { Component, useState, onMounted } from "@odoo/owl"
+import { Component, useProps } from "@odoo/owl"
+import { _t } from "@web/core/l10n/translation"
 import { registry } from "@web/core/registry"
-import { useService } from "@web/core/utils/hooks"
+import { Layout } from "@web/search/layout"
+import { standardActionServiceProps } from "@web/webclient/actions/action_plugin"
 
 /**
  * Client action that embeds the ONLYOFFICE DMS editor in an iframe
@@ -21,54 +23,15 @@ import { useService } from "@web/core/utils/hooks"
 export class OnlyofficeDmsEditorAction extends Component {
   static template = "onlyoffice_odoo_dms.EditorAction"
 
-  static props = {
-    "*": true,
-    action: Object,
-  }
+  static components = { Layout }
+
+  props = useProps(standardActionServiceProps)
 
   setup() {
-    this.actionService = useService("action")
-    const ctx = this.props.action.context || {}
-    const fileId = ctx.file_id
-    const mode = ctx.mode || "edit"
-    let url = `/onlyoffice/dms/editor/${fileId}`
-    if (mode === "view") {
-      url += "?mode=view"
-    }
-    this.editorUrl = url
-    this._mode = mode
-
-    // Env.config.breadcrumbs triggers URL computation in the action service,
-    // which is not ready during the initial render — capture it after mount.
-    this.bcState = useState({ items: [] })
-    onMounted(() => {
-      const all = this.env.config.breadcrumbs || []
-      const label = this._mode === "view" ? "Preview in ONLYOFFICE" : "Edit in ONLYOFFICE"
-      // Replace the last entry (the editor action itself) with a descriptive label
-      if (all.length) {
-        this.bcState.items = [
-          ...all.slice(0, -1),
-          {
-            jsId: all[all.length - 1].jsId,
-            name: label,
-          },
-        ]
-      } else {
-        this.bcState.items = []
-      }
-    })
-
-    // Arrow function so `this` is always the component when called from template
-    this.navigateTo = (jsId) => this.actionService.restore(jsId)
-  }
-
-  get parentBreadcrumbs() {
-    return this.bcState.items.slice(0, -1)
-  }
-
-  get currentBreadcrumb() {
-    const items = this.bcState.items
-    return items.length ? items[items.length - 1].name : ""
+    const { file_id: fileId, mode } = this.props.action.context || {}
+    const isPreview = mode === "view"
+    this.editorUrl = `/onlyoffice/dms/editor/${fileId}${isPreview ? "?mode=view" : ""}`
+    this.env.config.setDisplayName(isPreview ? _t("Preview in ONLYOFFICE") : _t("Edit in ONLYOFFICE"))
   }
 }
 

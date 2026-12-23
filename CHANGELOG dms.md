@@ -9,3 +9,4 @@
 - viewing files
 - collaboration editing
 - sharing permissions
+- compatible with Odoo 20

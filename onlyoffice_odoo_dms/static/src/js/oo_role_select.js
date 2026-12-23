@@ -10,25 +10,26 @@
  * runtime via an ORM call and refreshed when context changes.
  */
 
-import { onWillStart, onWillUpdateProps } from "@odoo/owl"
+import { onWillStart, onWillUpdateProps, signal, t, useProps } from "@odoo/owl"
 import { _t } from "@web/core/l10n/translation"
 import { registry } from "@web/core/registry"
-import { SelectionField, selectionField } from "@web/views/fields/selection/selection_field"
+import { SelectionField, selectionField, selectionFieldProps } from "@web/views/fields/selection/selection_field"
 
 class OoRoleSelect extends SelectionField {
-  static props = {
-    ...SelectionField.props,
-    method: { type: String },
-    context: { type: Object },
-  }
+  props = useProps({
+    ...selectionFieldProps,
+    context: t.object(),
+    method: t.string(),
+  })
+
+  dynamicItems = signal([])
 
   setup() {
     super.setup()
-    this._dynamicItems = []
 
     const load = async (props) => {
       const { resModel } = props.record.model.config
-      this._dynamicItems = await props.record.model.orm.call(resModel, props.method, [], { context: props.context })
+      this.dynamicItems.set(await props.record.model.orm.call(resModel, props.method, [], { context: props.context }))
     }
 
     onWillStart(() => load(this.props))
@@ -41,7 +42,7 @@ class OoRoleSelect extends SelectionField {
   }
 
   get options() {
-    return this._dynamicItems
+    return this.dynamicItems()
   }
 }
 
