@@ -238,6 +238,12 @@ class TestDmsControllers(HttpCase):
         self.assertEqual(self.dms_file.oo_version, 1)
         self.assertEqual(self.dms_file.write_uid, self.editor)
 
+    def test_save_callback_keeps_its_user_as_the_author_of_every_save(self):
+        for version in (1, 2):
+            self._post_save(self._callback_url(self.editor))
+            self.assertEqual(self.dms_file.oo_version, version)
+            self.assertEqual(self.dms_file.write_uid, self.editor)
+
     def test_save_callback_saves_only_a_finished_document(self):
         for status in (1, 4, 6, 7):
             with self.subTest(status=status):
@@ -304,6 +310,16 @@ class TestDmsControllers(HttpCase):
         for query in ("", "?access_token=wrong", f"?access_token={other_token}"):
             with self.subTest(query=query):
                 self._assert_not_saved(callback + query)
+
+    def test_share_callback_keeps_its_user_as_the_author_of_every_save(self):
+        self.directory.oo_link_access = "edit"
+        access_token = self.dms_file._portal_ensure_token()
+        callback = f"/onlyoffice/dms/share/callback/{self.dms_file.id}/{self._user_token(self.outsider)}"
+
+        for version in (1, 2):
+            self._post_save(f"{callback}?access_token={access_token}")
+            self.assertEqual(self.dms_file.oo_version, version)
+            self.assertEqual(self.dms_file.write_uid, self.outsider)
 
     def test_share_link_does_not_change_a_locked_file(self):
         self.directory.oo_link_access = "edit"

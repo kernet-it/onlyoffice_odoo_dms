@@ -189,6 +189,7 @@ class OnlyofficeDms_Connector(OnlyofficeConnector):
                         "oo_version": dms_file.oo_version + 1,
                     }
                 )
+                dms_file.flush_recordset()
                 dms_file.sudo().message_post(body=_("File edited by %(user)s", user=user.name))
                 _logger.info("DMS file %s saved (oo_version=%s)", file_id, dms_file.oo_version)
 
@@ -336,12 +337,14 @@ class OnlyofficeDms_Connector(OnlyofficeConnector):
             if status in (2, 3):
                 file_url = url_utils.replace_public_url_to_internal(request.env, body.get("url"))
                 new_bytes = onlyoffice_urlopen(file_url).read()
-                dms_file.with_user(user).sudo().write(
+                user_file = dms_file.with_user(user).sudo()
+                user_file.write(
                     {
                         "content": BinaryBytes(new_bytes),
                         "oo_version": dms_file.oo_version + 1,
                     }
                 )
+                user_file.flush_recordset()
                 dms_file.sudo().message_post(body=_("File edited by %(user)s", user=user.name))
 
         except Exception as ex:
