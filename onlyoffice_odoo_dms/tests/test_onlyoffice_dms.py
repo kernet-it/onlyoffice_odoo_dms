@@ -231,6 +231,11 @@ class TestOnlyofficeDmsRoleResolution(TransactionCase):
         self.assertEqual(self.dms_file.get_oo_role_for_user(self.member), "view")
         self.assertEqual(override.oo_dir_role, "commenter")
 
+    def test_the_override_applies_while_the_file_is_edited_in_a_form(self):
+        self._override("view")
+
+        self.assertEqual(self.dms_file.new(origin=self.dms_file).get_oo_role_for_user(self.member), "view")
+
     def test_only_a_user_who_can_write_the_file_changes_its_roles(self):
         self._override("view")
         reader = new_test_user(self.env, login="oo_role_reader", groups="base.group_user,dms.group_dms_user")

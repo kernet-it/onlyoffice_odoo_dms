@@ -128,7 +128,7 @@ class DmsFile(models.Model):
             self.env["onlyoffice.dms.file.access.user"]
             .sudo()
             .search(
-                [("file_id", "=", self.id), ("user_id", "=", user.id)],
+                [("file_id", "in", self.ids), ("user_id", "=", user.id)],
                 limit=1,
             )
         )
