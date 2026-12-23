@@ -131,6 +131,15 @@ class TestDmsControllers(HttpCase):
         self.assertFalse(config["document"]["permissions"]["edit"])
         self.assertNotIn("callbackUrl", config["editorConfig"])
 
+    def test_editor_page_is_view_only_for_a_format_that_cannot_be_edited(self):
+        self.dms_file.name = "test_document.odt"
+        self.authenticate("oo_dms_editor", "oo_dms_editor")
+
+        config = self._editor_config(self.url_open(f"/onlyoffice/dms/editor/{self.dms_file.id}"))
+
+        self.assertEqual(config["editorConfig"]["mode"], "view")
+        self.assertNotIn("callbackUrl", config["editorConfig"])
+
     def test_editor_page_is_refused_without_dms_read_access(self):
         self.authenticate("oo_dms_outsider", "oo_dms_outsider")
 
@@ -286,6 +295,31 @@ class TestDmsControllers(HttpCase):
         for query in ("", "?access_token=wrong", f"?access_token={other_token}"):
             with self.subTest(query=query):
                 self._assert_not_saved(callback + query)
+
+    def test_share_link_does_not_change_a_locked_file(self):
+        self.directory.oo_link_access = "edit"
+        query = f"?access_token={self.dms_file._portal_ensure_token()}"
+        self.dms_file.locked_by = self.env.ref("base.user_admin")
+
+        config = self._editor_config(self.url_open(f"/onlyoffice/dms/share/{self.dms_file.id}/{query}"))
+
+        self.assertEqual(config["editorConfig"]["mode"], "view")
+        self.assertNotIn("callbackUrl", config["editorConfig"])
+        self._assert_not_saved(
+            f"/onlyoffice/dms/share/callback/{self.dms_file.id}/{self._user_token(self.outsider)}{query}"
+        )
+
+    def test_shared_editor_is_view_only_for_a_format_that_cannot_be_edited(self):
+        self.directory.oo_link_access = "edit"
+        self.dms_file.name = "test_document.odt"
+        access_token = self.dms_file._portal_ensure_token()
+
+        config = self._editor_config(
+            self.url_open(f"/onlyoffice/dms/share/{self.dms_file.id}/?access_token={access_token}")
+        )
+
+        self.assertEqual(config["editorConfig"]["mode"], "view")
+        self.assertNotIn("callbackUrl", config["editorConfig"])
 
     def test_share_callback_needs_the_docserver_signature_when_jwt_is_enabled(self):
         config_utils.set_jwt_secret(self.env, DOCSERVER_SECRET)

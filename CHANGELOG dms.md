@@ -16,3 +16,5 @@
 - any internal user could read, change and delete the ONLYOFFICE roles of every file
 - the editor of a shared link could not load the file, and a save through a shared link did not check the access token
   of the file
+- a shared link could change a file that a user had locked, and opened formats that cannot be edited, such as ODT or
+  CSV, in edit mode
