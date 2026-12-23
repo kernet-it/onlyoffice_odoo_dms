@@ -84,6 +84,7 @@ class OnlyofficeDmsFileAccessUser(models.Model):
 
     _name = "onlyoffice.dms.file.access.user"
     _description = "ONLYOFFICE DMS Per-User File Access"
+    _allow_sudo_commands = False
 
     file_id = fields.Many2one(
         "dms.file",

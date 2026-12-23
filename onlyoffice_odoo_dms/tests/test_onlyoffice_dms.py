@@ -4,6 +4,7 @@
 from psycopg2 import IntegrityError
 
 from odoo.exceptions import AccessError
+from odoo.fields import Command
 from odoo.tests import TransactionCase, new_test_user, tagged
 from odoo.tools import mute_logger
 from odoo.tools.binary import BinaryBytes
@@ -193,6 +194,7 @@ class TestOnlyofficeDmsRoleResolution(TransactionCase):
             [
                 {
                     "name": "Test OO Commenters",
+                    "perm_create": True,
                     "perm_write": True,
                     "oo_role": "commenter",
                     "explicit_user_ids": [(6, 0, cls.member.ids)],
@@ -217,6 +219,10 @@ class TestOnlyofficeDmsRoleResolution(TransactionCase):
         return self.env["onlyoffice.dms.file.access.user"].create(
             {"file_id": self.dms_file.id, "user_id": self.member.id, "role": role}
         )
+
+    def _create_private_file(self):
+        private_directory = self.dms_file.directory_id.copy({"name": "Test OO Private Directory", "group_ids": False})
+        return self.dms_file.copy({"directory_id": private_directory.id})
 
     def test_the_most_permissive_group_role_wins(self):
         self.assertEqual(self.dms_file.get_oo_role_for_user(self.member), "commenter")
@@ -259,13 +265,51 @@ class TestOnlyofficeDmsRoleResolution(TransactionCase):
         self.assertEqual(self.dms_file.get_oo_role_for_user(self.member), "commenter")
 
     def test_a_role_does_not_move_to_a_file_that_the_user_cannot_write(self):
-        private_directory = self.dms_file.directory_id.copy({"name": "Test OO Private Directory", "group_ids": False})
-        private_file = self.dms_file.copy({"directory_id": private_directory.id})
+        private_file = self._create_private_file()
         role = self._override("none").with_user(self.member)
         self.env.invalidate_all()
 
         with self.assertRaises(AccessError):
             role.file_id = private_file.id
+
+    def _create_file_with_role_lines(self, name, commands):
+        return self.env["dms.file"].create(
+            {
+                "name": name,
+                "directory_id": self.dms_file.directory_id.id,
+                "content": BinaryBytes(b"PK\x03\x04"),
+                "oo_user_access_ids": commands,
+            }
+        )
+
+    def test_a_user_who_can_write_the_folder_creates_a_file_with_role_lines(self):
+        roles = [(self.member, "edit"), (self.outsider, "none")]
+
+        with self.with_user(self.member.login):
+            new_file = self._create_file_with_role_lines(
+                "new.docx",
+                [Command.create({"user_id": user.id, "role": role}) for user, role in roles],
+            )
+
+        self.assertRecordValues(
+            new_file.oo_user_access_ids,
+            [{"user_id": user.id, "role": role, "create_uid": self.member.id} for user, role in roles],
+        )
+
+    def test_a_new_file_writes_role_lines_with_the_rights_of_the_user(self):
+        commands = {
+            "update": lambda role: Command.update(role.id, {"role": "edit"}),
+            "delete": lambda role: Command.delete(role.id),
+            "unlink": lambda role: Command.unlink(role.id),
+            "link": lambda role: Command.link(role.id),
+            "set": lambda role: Command.set(role.ids),
+        }
+        own_role, private_file = self._override("none"), self._create_private_file()
+
+        for name, command in commands.items():
+            role = own_role.copy({"file_id": private_file.copy().id})
+            with self.subTest(command=name), self.with_user(self.member.login), self.assertRaises(AccessError):
+                self._create_file_with_role_lines(f"{name}.docx", [command(role)])
 
     def test_a_user_without_dms_access_has_no_role(self):
         self.assertEqual(self.dms_file.get_oo_role_for_user(self.outsider), "none")
