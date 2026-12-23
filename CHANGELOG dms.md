@@ -21,3 +21,4 @@
 - a user name with HTML could break out of the script of the editor page
 - the last author of a file became the public user after two saves in a row by the same user
 - the ONLYOFFICE role of a user was ignored while the form of the file had unsaved changes
+- the create dialog and the ONLYOFFICE role lists were in English for every user

@@ -21,22 +21,22 @@ const FORMATS = [
   {
     ext: "docx",
     icon: "docx.svg",
-    label: "Document",
+    label: _t("Document"),
   },
   {
     ext: "xlsx",
     icon: "xlsx.svg",
-    label: "Spreadsheet",
+    label: _t("Spreadsheet"),
   },
   {
     ext: "pptx",
     icon: "pptx.svg",
-    label: "Presentation",
+    label: _t("Presentation"),
   },
   {
     ext: "pdf",
     icon: "pdf.svg",
-    label: "PDF Form",
+    label: _t("PDF Form"),
   },
 ]
 
@@ -59,8 +59,12 @@ export class DmsCreateOnlyofficeDialog extends Component {
     this.state = proxy({
       format: "docx",
       loading: false,
-      title: "New Document",
+      title: _t("New Document"),
     })
+  }
+
+  get dialogTitle() {
+    return _t("New ONLYOFFICE Document")
   }
 
   get formats() {

@@ -6,8 +6,8 @@
  * Dynamic-select field widget for ONLYOFFICE role assignment.
  * Extends Odoo's built-in SelectionField so that focus, navigation
  * and editable-list behaviour work identically to a normal selection
- * field.  The only difference is that the option list is fetched at
- * runtime via an ORM call and refreshed when context changes.
+ * field.  The only difference is that the options are limited to the
+ * roles that an ORM call allows, refreshed when the context changes.
  */
 
 import { onWillStart, onWillUpdateProps, signal, t, useProps } from "@odoo/owl"
@@ -22,14 +22,15 @@ class OoRoleSelect extends SelectionField {
     method: t.string(),
   })
 
-  dynamicItems = signal([])
+  allowedRoles = signal([])
 
   setup() {
     super.setup()
 
     const load = async (props) => {
       const { resModel } = props.record.model.config
-      this.dynamicItems.set(await props.record.model.orm.call(resModel, props.method, [], { context: props.context }))
+      const items = await props.record.model.orm.call(resModel, props.method, [], { context: props.context })
+      this.allowedRoles.set(items.map(([role]) => role))
     }
 
     onWillStart(() => load(this.props))
@@ -42,7 +43,7 @@ class OoRoleSelect extends SelectionField {
   }
 
   get options() {
-    return this.dynamicItems()
+    return super.options.filter(([role]) => role === this.value || this.allowedRoles().includes(role))
   }
 }
 
