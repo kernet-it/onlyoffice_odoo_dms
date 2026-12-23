@@ -103,14 +103,14 @@ msgid ""
 "Default ONLYOFFICE role for portal/public token access to files in this directory. 'None' "
 "inherits from the parent directory."
 msgstr ""
-"Rôle ONLYOFFICE par défaut pour l'accès aux fichiers de ce répertoire via le portail ou "
-"un token public. La valeur « Aucun » hérite du répertoire parent."
+"Rôle ONLYOFFICE par défaut pour l'accès aux fichiers de ce répertoire via le portail ou un "
+"token public. La valeur « Aucun » hérite du répertoire parent."
 
 #. module: onlyoffice_odoo_dms
 #: model:ir.model.fields,help:onlyoffice_odoo_dms.field_dms_access_group__oo_role
 msgid ""
-"Default ONLYOFFICE role granted to users in this access group. 'None' means fall back to "
-"the next resolution level."
+"Default ONLYOFFICE role granted to users in this access group. 'None' means fall back to the "
+"next resolution level."
 msgstr ""
 "Rôle ONLYOFFICE par défaut attribué aux utilisateurs de ce groupe d'accès. La valeur "
 "« Aucun » renvoie au niveau de résolution suivant."
@@ -118,8 +118,8 @@ msgstr ""
 #. module: onlyoffice_odoo_dms
 #: model_terms:ir.ui.view,arch_db:onlyoffice_odoo_dms.view_dms_access_group_form_onlyoffice
 msgid ""
-"Default ONLYOFFICE role granted to users in this group. Overridden by per-file or per-"
-"user settings."
+"Default ONLYOFFICE role granted to users in this group. Overridden by per-file or per-user "
+"settings."
 msgstr ""
 "Rôle ONLYOFFICE par défaut attribué aux utilisateurs de ce groupe. Peut être remplacé par "
 "des paramètres par fichier ou par utilisateur."
@@ -145,9 +145,18 @@ msgid "Directory Role"
 msgstr "Rôle du répertoire"
 
 #. module: onlyoffice_odoo_dms
+#: model:ir.model.fields,field_description:onlyoffice_odoo_dms.field_dms_access_group__display_name
+#: model:ir.model.fields,field_description:onlyoffice_odoo_dms.field_dms_directory__display_name
+#: model:ir.model.fields,field_description:onlyoffice_odoo_dms.field_dms_file__display_name
 #: model:ir.model.fields,field_description:onlyoffice_odoo_dms.field_onlyoffice_dms_file_access_user__display_name
 msgid "Display Name"
 msgstr "Nom affiché"
+
+#. module: onlyoffice_odoo_dms
+#. odoo-javascript
+#: code:addons/onlyoffice_odoo_dms/static/src/js/dms_file_onlyoffice.js:0
+msgid "Document"
+msgstr "Document texte"
 
 #. module: onlyoffice_odoo_dms
 #. odoo-javascript
@@ -156,6 +165,8 @@ msgid "Document name"
 msgstr "Nom du document"
 
 #. module: onlyoffice_odoo_dms
+#. odoo-javascript
+#: code:addons/onlyoffice_odoo_dms/static/src/js/dms_editor_action.js:0
 #: model_terms:ir.ui.view,arch_db:onlyoffice_odoo_dms.view_dms_file_form_onlyoffice
 #: model_terms:ir.ui.view,arch_db:onlyoffice_odoo_dms.view_dms_file_list_onlyoffice
 msgid "Edit in ONLYOFFICE"
@@ -221,6 +232,9 @@ msgid "Form Filling"
 msgstr "Remplissage de formulaire"
 
 #. module: onlyoffice_odoo_dms
+#: model:ir.model.fields,field_description:onlyoffice_odoo_dms.field_dms_access_group__id
+#: model:ir.model.fields,field_description:onlyoffice_odoo_dms.field_dms_directory__id
+#: model:ir.model.fields,field_description:onlyoffice_odoo_dms.field_dms_file__id
 #: model:ir.model.fields,field_description:onlyoffice_odoo_dms.field_onlyoffice_dms_file_access_user__id
 msgid "ID"
 msgstr "ID"
@@ -231,8 +245,8 @@ msgid ""
 "Incremented each time a file is saved back from ONLYOFFICE. Used as part of the document "
 "cache key."
 msgstr ""
-"Incrémenté à chaque enregistrement du fichier à partir d'ONLYOFFICE. Utilisé comme "
-"fragment de la clé de cache du document."
+"Incrémenté à chaque enregistrement du fichier à partir d'ONLYOFFICE. Utilisé comme fragment "
+"de la clé de cache du document."
 
 #. module: onlyoffice_odoo_dms
 #: model:ir.model.fields,field_description:onlyoffice_odoo_dms.field_onlyoffice_dms_file_access_user__write_uid
@@ -243,6 +257,18 @@ msgstr "Dernière mise à jour par"
 #: model:ir.model.fields,field_description:onlyoffice_odoo_dms.field_onlyoffice_dms_file_access_user__write_date
 msgid "Last Updated on"
 msgstr "Dernière mise à jour le"
+
+#. module: onlyoffice_odoo_dms
+#. odoo-javascript
+#: code:addons/onlyoffice_odoo_dms/static/src/js/dms_file_onlyoffice.js:0
+msgid "New Document"
+msgstr "Nouveau document"
+
+#. module: onlyoffice_odoo_dms
+#. odoo-javascript
+#: code:addons/onlyoffice_odoo_dms/static/src/js/dms_file_onlyoffice.js:0
+msgid "New ONLYOFFICE Document"
+msgstr "Nouveau document ONLYOFFICE"
 
 #. module: onlyoffice_odoo_dms
 #: model:ir.model.fields.selection,name:onlyoffice_odoo_dms.selection__dms_access_group__oo_role__none
@@ -289,6 +315,12 @@ msgid "ONLYOFFICE Version"
 msgstr "Version ONLYOFFICE"
 
 #. module: onlyoffice_odoo_dms
+#. odoo-javascript
+#: code:addons/onlyoffice_odoo_dms/static/src/js/dms_file_onlyoffice.js:0
+msgid "PDF Form"
+msgstr "Formulaire PDF"
+
+#. module: onlyoffice_odoo_dms
 #: model_terms:ir.ui.view,arch_db:onlyoffice_odoo_dms.view_dms_file_form_onlyoffice
 msgid "Per-User Overrides"
 msgstr "Remplacements par utilisateur"
@@ -300,6 +332,14 @@ msgid "Please enter a Document name."
 msgstr "Veuillez saisir un nom de document."
 
 #. module: onlyoffice_odoo_dms
+#. odoo-javascript
+#: code:addons/onlyoffice_odoo_dms/static/src/js/dms_file_onlyoffice.js:0
+msgid "Presentation"
+msgstr "Présentation"
+
+#. module: onlyoffice_odoo_dms
+#. odoo-javascript
+#: code:addons/onlyoffice_odoo_dms/static/src/js/dms_editor_action.js:0
 #: model_terms:ir.ui.view,arch_db:onlyoffice_odoo_dms.view_dms_file_form_onlyoffice
 #: model_terms:ir.ui.view,arch_db:onlyoffice_odoo_dms.view_dms_file_list_onlyoffice
 msgid "Preview in ONLYOFFICE"
@@ -325,20 +365,20 @@ msgstr "Groupes d'accès aux enregistrements"
 #: model_terms:ir.ui.view,arch_db:onlyoffice_odoo_dms.view_dms_file_form_onlyoffice
 msgid ""
 "Resolution order: per-user override → access group role (inherited via\n"
-"                        DMS group cascade) → directory Internal Users (nearest ancestor) "
-"→\n"
+"                        DMS group cascade) → directory Internal Users (nearest ancestor) →\n"
 "                        DMS permissions fallback. Public Link and blanket defaults are\n"
 "                        configured on the directory."
 msgstr ""
 "Ordre de résolution : remplacement par utilisateur → rôle du groupe d'accès (hérité via\n"
-"                        cascade de groupes DMS) → répertoire Utilisateurs internes "
-"(ancêtre le plus proche) →\n"
+"                        cascade de groupes DMS) → répertoire Utilisateurs internes (ancêtre "
+"le plus proche) →\n"
 "                        repli sur les permissions DMS. Le lien public et les valeurs par "
 "défaut\n"
 "                        sont configurés au niveau du répertoire."
 
 #. module: onlyoffice_odoo_dms
 #: model:ir.model.fields.selection,name:onlyoffice_odoo_dms.selection__dms_access_group__oo_role__reviewer
+#: model:ir.model.fields.selection,name:onlyoffice_odoo_dms.selection__dms_directory__oo_link_access__reviewer
 #: model:ir.model.fields.selection,name:onlyoffice_odoo_dms.selection__dms_file__oo_effective_role__reviewer
 #: model:ir.model.fields.selection,name:onlyoffice_odoo_dms.selection__onlyoffice_dms_file_access_user__oo_dir_role__reviewer
 #: model:ir.model.fields.selection,name:onlyoffice_odoo_dms.selection__onlyoffice_dms_file_access_user__role__reviewer
@@ -350,6 +390,12 @@ msgstr "Réviseur"
 #: code:addons/onlyoffice_odoo_dms/static/src/js/oo_role_select.js:0
 msgid "Role Select"
 msgstr "Sélection du rôle"
+
+#. module: onlyoffice_odoo_dms
+#. odoo-javascript
+#: code:addons/onlyoffice_odoo_dms/static/src/js/dms_file_onlyoffice.js:0
+msgid "Spreadsheet"
+msgstr "Feuille de calcul"
 
 #. module: onlyoffice_odoo_dms
 #. odoo-python

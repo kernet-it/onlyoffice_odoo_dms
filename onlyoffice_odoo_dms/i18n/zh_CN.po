@@ -102,16 +102,14 @@ msgstr "DMS访问级别"
 msgid ""
 "Default ONLYOFFICE role for portal/public token access to files in this "
 "directory. 'None' inherits from the parent directory."
-msgstr ""
-"此目录中文件的门户/公共令牌访问的默认ONLYOFFICE角色。\"无\"从父目录继承。"
+msgstr "此目录中文件的门户/公共令牌访问的默认ONLYOFFICE角色。\"无\"从父目录继承。"
 
 #. module: onlyoffice_odoo_dms
 #: model:ir.model.fields,help:onlyoffice_odoo_dms.field_dms_access_group__oo_role
 msgid ""
 "Default ONLYOFFICE role granted to users in this access group. 'None' means "
 "fall back to the next resolution level."
-msgstr ""
-"授予此访问组中用户的默认ONLYOFFICE角色。\"无\"表示回退到下一个解析级别。"
+msgstr "授予此访问组中用户的默认ONLYOFFICE角色。\"无\"表示回退到下一个解析级别。"
 
 #. module: onlyoffice_odoo_dms
 #: model_terms:ir.ui.view,arch_db:onlyoffice_odoo_dms.view_dms_access_group_form_onlyoffice
@@ -141,9 +139,18 @@ msgid "Directory Role"
 msgstr "目录角色"
 
 #. module: onlyoffice_odoo_dms
+#: model:ir.model.fields,field_description:onlyoffice_odoo_dms.field_dms_access_group__display_name
+#: model:ir.model.fields,field_description:onlyoffice_odoo_dms.field_dms_directory__display_name
+#: model:ir.model.fields,field_description:onlyoffice_odoo_dms.field_dms_file__display_name
 #: model:ir.model.fields,field_description:onlyoffice_odoo_dms.field_onlyoffice_dms_file_access_user__display_name
 msgid "Display Name"
 msgstr "显示名称"
+
+#. module: onlyoffice_odoo_dms
+#. odoo-javascript
+#: code:addons/onlyoffice_odoo_dms/static/src/js/dms_file_onlyoffice.js:0
+msgid "Document"
+msgstr "文档"
 
 #. module: onlyoffice_odoo_dms
 #. odoo-javascript
@@ -152,6 +159,8 @@ msgid "Document name"
 msgstr "文档名称"
 
 #. module: onlyoffice_odoo_dms
+#. odoo-javascript
+#: code:addons/onlyoffice_odoo_dms/static/src/js/dms_editor_action.js:0
 #: model_terms:ir.ui.view,arch_db:onlyoffice_odoo_dms.view_dms_file_form_onlyoffice
 #: model_terms:ir.ui.view,arch_db:onlyoffice_odoo_dms.view_dms_file_list_onlyoffice
 msgid "Edit in ONLYOFFICE"
@@ -216,6 +225,9 @@ msgid "Form Filling"
 msgstr "表单填写"
 
 #. module: onlyoffice_odoo_dms
+#: model:ir.model.fields,field_description:onlyoffice_odoo_dms.field_dms_access_group__id
+#: model:ir.model.fields,field_description:onlyoffice_odoo_dms.field_dms_directory__id
+#: model:ir.model.fields,field_description:onlyoffice_odoo_dms.field_dms_file__id
 #: model:ir.model.fields,field_description:onlyoffice_odoo_dms.field_onlyoffice_dms_file_access_user__id
 msgid "ID"
 msgstr "ID"
@@ -225,8 +237,7 @@ msgstr "ID"
 msgid ""
 "Incremented each time a file is saved back from ONLYOFFICE. Used as part of "
 "the document cache key."
-msgstr ""
-"每次从 ONLYOFFICE 保存文件时，该值都会递增，并作为文档缓存键的一部分。"
+msgstr "每次从 ONLYOFFICE 保存文件时，该值都会递增，并作为文档缓存键的一部分。"
 
 #. module: onlyoffice_odoo_dms
 #: model:ir.model.fields,field_description:onlyoffice_odoo_dms.field_onlyoffice_dms_file_access_user__write_uid
@@ -237,6 +248,18 @@ msgstr "最后更新者"
 #: model:ir.model.fields,field_description:onlyoffice_odoo_dms.field_onlyoffice_dms_file_access_user__write_date
 msgid "Last Updated on"
 msgstr "最后更新日期"
+
+#. module: onlyoffice_odoo_dms
+#. odoo-javascript
+#: code:addons/onlyoffice_odoo_dms/static/src/js/dms_file_onlyoffice.js:0
+msgid "New Document"
+msgstr "新建文档"
+
+#. module: onlyoffice_odoo_dms
+#. odoo-javascript
+#: code:addons/onlyoffice_odoo_dms/static/src/js/dms_file_onlyoffice.js:0
+msgid "New ONLYOFFICE Document"
+msgstr "新建 ONLYOFFICE 文档"
 
 #. module: onlyoffice_odoo_dms
 #: model:ir.model.fields.selection,name:onlyoffice_odoo_dms.selection__dms_access_group__oo_role__none
@@ -283,6 +306,12 @@ msgid "ONLYOFFICE Version"
 msgstr "ONLYOFFICE版本"
 
 #. module: onlyoffice_odoo_dms
+#. odoo-javascript
+#: code:addons/onlyoffice_odoo_dms/static/src/js/dms_file_onlyoffice.js:0
+msgid "PDF Form"
+msgstr "PDF 表单"
+
+#. module: onlyoffice_odoo_dms
 #: model_terms:ir.ui.view,arch_db:onlyoffice_odoo_dms.view_dms_file_form_onlyoffice
 msgid "Per-User Overrides"
 msgstr "按用户覆盖"
@@ -294,6 +323,14 @@ msgid "Please enter a Document name."
 msgstr "请输入文档名称。"
 
 #. module: onlyoffice_odoo_dms
+#. odoo-javascript
+#: code:addons/onlyoffice_odoo_dms/static/src/js/dms_file_onlyoffice.js:0
+msgid "Presentation"
+msgstr "演示文稿"
+
+#. module: onlyoffice_odoo_dms
+#. odoo-javascript
+#: code:addons/onlyoffice_odoo_dms/static/src/js/dms_editor_action.js:0
 #: model_terms:ir.ui.view,arch_db:onlyoffice_odoo_dms.view_dms_file_form_onlyoffice
 #: model_terms:ir.ui.view,arch_db:onlyoffice_odoo_dms.view_dms_file_list_onlyoffice
 msgid "Preview in ONLYOFFICE"
@@ -319,10 +356,8 @@ msgstr "记录访问组"
 #: model_terms:ir.ui.view,arch_db:onlyoffice_odoo_dms.view_dms_file_form_onlyoffice
 msgid ""
 "Resolution order: per-user override → access group role (inherited via\n"
-"                        DMS group cascade) → directory Internal Users "
-"(nearest ancestor) →\n"
-"                        DMS permissions fallback. Public Link and blanket "
-"defaults are\n"
+"                        DMS group cascade) → directory Internal Users (nearest ancestor) →\n"
+"                        DMS permissions fallback. Public Link and blanket defaults are\n"
 "                        configured on the directory."
 msgstr ""
 "解析顺序：用户级覆盖 → 访问组角色（通过DMS组级联继承）→\n"
@@ -331,6 +366,7 @@ msgstr ""
 
 #. module: onlyoffice_odoo_dms
 #: model:ir.model.fields.selection,name:onlyoffice_odoo_dms.selection__dms_access_group__oo_role__reviewer
+#: model:ir.model.fields.selection,name:onlyoffice_odoo_dms.selection__dms_directory__oo_link_access__reviewer
 #: model:ir.model.fields.selection,name:onlyoffice_odoo_dms.selection__dms_file__oo_effective_role__reviewer
 #: model:ir.model.fields.selection,name:onlyoffice_odoo_dms.selection__onlyoffice_dms_file_access_user__oo_dir_role__reviewer
 #: model:ir.model.fields.selection,name:onlyoffice_odoo_dms.selection__onlyoffice_dms_file_access_user__role__reviewer
@@ -342,6 +378,12 @@ msgstr "可审阅"
 #: code:addons/onlyoffice_odoo_dms/static/src/js/oo_role_select.js:0
 msgid "Role Select"
 msgstr "角色选择"
+
+#. module: onlyoffice_odoo_dms
+#. odoo-javascript
+#: code:addons/onlyoffice_odoo_dms/static/src/js/dms_file_onlyoffice.js:0
+msgid "Spreadsheet"
+msgstr "电子表格"
 
 #. module: onlyoffice_odoo_dms
 #. odoo-python
