@@ -140,6 +140,12 @@ class OnlyofficeDmsFileAccessUser(models.Model):
         )
     ]
 
+    def write(self, vals):
+        result = super().write(vals)
+        if "file_id" in vals:
+            self.check_access("write")
+        return result
+
     @api.depends("file_id", "user_id")
     def _compute_oo_dir_role(self):
         for record in self:

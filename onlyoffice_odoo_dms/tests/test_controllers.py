@@ -26,7 +26,7 @@ class TestDmsControllers(HttpCase):
         # A preset secret: get_internal_jwt_secret otherwise generates one and commits the test transaction.
         cls.env["ir.config_parameter"].sudo().set_param(config_constants.INTERNAL_JWT_SECRET, INTERNAL_SECRET)
         cls.editor = new_test_user(cls.env, login="oo_dms_editor", groups="base.group_user,dms.group_dms_user")
-        access_group = cls.env["dms.access.group"].create(
+        cls.access_group = cls.env["dms.access.group"].create(
             {
                 "name": "Test OO Editors",
                 "perm_create": True,
@@ -36,18 +36,18 @@ class TestDmsControllers(HttpCase):
             }
         )
         storage = cls.env["dms.storage"].create({"name": "Test OO Storage", "save_type": "database"})
-        directory = cls.env["dms.directory"].create(
+        cls.directory = cls.env["dms.directory"].create(
             {
                 "name": "Test OO Directory",
                 "is_root_directory": True,
                 "storage_id": storage.id,
-                "group_ids": [(6, 0, access_group.ids)],
+                "group_ids": [(6, 0, cls.access_group.ids)],
             }
         )
         cls.dms_file = cls.env["dms.file"].create(
             {
                 "name": "test_document.docx",
-                "directory_id": directory.id,
+                "directory_id": cls.directory.id,
                 "content": base64.b64encode(b"PK\x03\x04"),
             }
         )
@@ -82,3 +82,18 @@ class TestDmsControllers(HttpCase):
         self.dms_file.invalidate_recordset()
         self.assertEqual(base64.b64decode(self.dms_file.content), b"new content")
         self.assertEqual(self.dms_file.oo_version, 1)
+
+    def test_the_creator_of_a_document_gets_the_editor_role(self):
+        self.authenticate("oo_dms_editor", "oo_dms_editor")
+
+        for can_write in (True, False):
+            with self.subTest(can_write=can_write):
+                self.access_group.perm_write = can_write
+                response = self.make_jsonrpc_request(
+                    "/onlyoffice/dms/file/create",
+                    {"directory_id": self.directory.id, "supported_format": "docx", "title": f"New {can_write}"},
+                )
+                result = json.loads(response)
+                self.assertIsNone(result["error"])
+                role = self.env["dms.file"].browse(result["file_id"]).oo_user_access_ids
+                self.assertEqual((role.user_id, role.role), (self.editor, "edit"))

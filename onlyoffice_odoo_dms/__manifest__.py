@@ -13,6 +13,7 @@
     "depends": ["onlyoffice_odoo", "dms"],
     "data": [
         "security/ir.model.access.csv",
+        "security/onlyoffice_dms_access_rules.xml",
         "views/onlyoffice_dms_access_views.xml",
         "views/dms_directory_views.xml",
         "views/dms_file_views.xml",

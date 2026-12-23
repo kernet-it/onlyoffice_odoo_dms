@@ -238,7 +238,7 @@ class OnlyofficeDms_Connector(OnlyofficeConnector):
                 )
 
                 # Bootstrap ONLYOFFICE access: creator gets edit, everyone else none
-                request.env["onlyoffice.dms.file.access.user"].create(
+                request.env["onlyoffice.dms.file.access.user"].sudo().create(
                     {
                         "file_id": dms_file.id,
                         "user_id": request.env.user.id,
