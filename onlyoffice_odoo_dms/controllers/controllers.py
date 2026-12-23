@@ -6,6 +6,7 @@ import json
 import logging
 import re
 from urllib.parse import quote as url_quote
+from urllib.parse import urlencode as url_encode
 
 import markupsafe
 from werkzeug.exceptions import Forbidden
@@ -302,7 +303,7 @@ class OnlyofficeDms_Connector(OnlyofficeConnector):
         type="http",
         csrf=False,
     )
-    def dms_share_callback(self, file_id, oo_security_token, **kwargs):
+    def dms_share_callback(self, file_id, oo_security_token, access_token=None, **kwargs):
         """Save callback for DMS files accessed via portal access token."""
         response_json = {"error": 0}
         try:
@@ -312,6 +313,9 @@ class OnlyofficeDms_Connector(OnlyofficeConnector):
             dms_file = request.env["dms.file"].sudo().browse(file_id)
             if not dms_file.exists():
                 raise Exception(f"DMS file not found: {file_id}")
+
+            if not access_token or not dms_file.check_access_token(access_token):
+                raise Exception(f"Invalid access token for DMS file {file_id}")
 
             if dms_file.get_oo_effective_link_access() in ("none", "view"):
                 raise Exception(f"No write access via share link for file {file_id}")
@@ -486,7 +490,9 @@ class OnlyofficeDms_Connector(OnlyofficeConnector):
             if isinstance(security_token, bytes):
                 security_token = security_token.decode("utf-8")
             root_config["editorConfig"]["callbackUrl"] = (
-                odoo_url + f"onlyoffice/dms/share/callback/{dms_file.id}/{security_token}"
+                odoo_url
+                + f"onlyoffice/dms/share/callback/{dms_file.id}/{security_token}?"
+                + url_encode({"access_token": access_token})
             )
 
         if jwt_utils.is_jwt_enabled(request.env):
