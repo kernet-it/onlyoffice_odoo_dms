@@ -6,29 +6,31 @@
  * Dynamic-select field widget for ONLYOFFICE role assignment.
  * Extends Odoo's built-in SelectionField so that focus, navigation
  * and editable-list behaviour work identically to a normal selection
- * field.  The only difference is that the option list is fetched at
- * runtime via an ORM call and refreshed when context changes.
+ * field.  The only difference is that the options are limited to the
+ * roles that an ORM call allows, refreshed when the context changes.
  */
 
-import { onWillStart, onWillUpdateProps } from "@odoo/owl"
+import { onWillStart, onWillUpdateProps, signal, t, useProps } from "@odoo/owl"
 import { _t } from "@web/core/l10n/translation"
 import { registry } from "@web/core/registry"
-import { SelectionField, selectionField } from "@web/views/fields/selection/selection_field"
+import { SelectionField, selectionField, selectionFieldProps } from "@web/views/fields/selection/selection_field"
 
 class OoRoleSelect extends SelectionField {
-  static props = {
-    ...SelectionField.props,
-    method: { type: String },
-    context: { type: Object },
-  }
+  props = useProps({
+    ...selectionFieldProps,
+    context: t.object(),
+    method: t.string(),
+  })
+
+  allowedRoles = signal([])
 
   setup() {
     super.setup()
-    this._dynamicItems = []
 
     const load = async (props) => {
       const { resModel } = props.record.model.config
-      this._dynamicItems = await props.record.model.orm.call(resModel, props.method, [], { context: props.context })
+      const items = await props.record.model.orm.call(resModel, props.method, [], { context: props.context })
+      this.allowedRoles.set(items.map(([role]) => role))
     }
 
     onWillStart(() => load(this.props))
@@ -41,7 +43,7 @@ class OoRoleSelect extends SelectionField {
   }
 
   get options() {
-    return this._dynamicItems
+    return super.options.filter(([role]) => role === this.value || this.allowedRoles().includes(role))
   }
 }
 

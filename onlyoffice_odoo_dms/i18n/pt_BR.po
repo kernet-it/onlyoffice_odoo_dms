@@ -19,19 +19,19 @@ msgstr ""
 #. module: onlyoffice_odoo_dms
 #: model_terms:ir.ui.view,arch_db:onlyoffice_odoo_dms.view_dms_file_kanban_onlyoffice
 msgid ""
-"<i class=\"fa fa-eye me-1\"/>\n"
+"<i class=\"oi me-1\" data-icon=\"visibility\" role=\"img\" aria-hidden=\"true\"/>\n"
 "                        Preview in ONLYOFFICE"
 msgstr ""
-"<i class=\"fa fa-eye me-1\"/>\n"
+"<i class=\"oi me-1\" data-icon=\"visibility\" role=\"img\" aria-hidden=\"true\"/>\n"
 "                        Visualizar no ONLYOFFICE"
 
 #. module: onlyoffice_odoo_dms
 #: model_terms:ir.ui.view,arch_db:onlyoffice_odoo_dms.view_dms_file_kanban_onlyoffice
 msgid ""
-"<i class=\"fa fa-pencil me-1\"/>\n"
+"<i class=\"oi oi-filled me-1\" data-icon=\"edit\" role=\"img\" aria-hidden=\"true\"/>\n"
 "                        Edit in ONLYOFFICE"
 msgstr ""
-"<i class=\"fa fa-pencil me-1\"/>\n"
+"<i class=\"oi oi-filled me-1\" data-icon=\"edit\" role=\"img\" aria-hidden=\"true\"/>\n"
 "                        Editar no ONLYOFFICE"
 
 #. module: onlyoffice_odoo_dms
@@ -120,8 +120,8 @@ msgid ""
 "Default ONLYOFFICE role granted to users in this group. Overridden by per-"
 "file or per-user settings."
 msgstr ""
-"Função ONLYOFFICE padrão concedida aos usuários neste grupo. Substituída "
-"por configurações por arquivo ou por usuário."
+"Função ONLYOFFICE padrão concedida aos usuários neste grupo. Substituída por"
+" configurações por arquivo ou por usuário."
 
 #. module: onlyoffice_odoo_dms
 #: model:ir.model.fields,field_description:onlyoffice_odoo_dms.field_onlyoffice_dms_file_access_user__dms_perm_unlink
@@ -144,9 +144,18 @@ msgid "Directory Role"
 msgstr "Função do diretório"
 
 #. module: onlyoffice_odoo_dms
+#: model:ir.model.fields,field_description:onlyoffice_odoo_dms.field_dms_access_group__display_name
+#: model:ir.model.fields,field_description:onlyoffice_odoo_dms.field_dms_directory__display_name
+#: model:ir.model.fields,field_description:onlyoffice_odoo_dms.field_dms_file__display_name
 #: model:ir.model.fields,field_description:onlyoffice_odoo_dms.field_onlyoffice_dms_file_access_user__display_name
 msgid "Display Name"
 msgstr "Nome de exibição"
+
+#. module: onlyoffice_odoo_dms
+#. odoo-javascript
+#: code:addons/onlyoffice_odoo_dms/static/src/js/dms_file_onlyoffice.js:0
+msgid "Document"
+msgstr "Documento"
 
 #. module: onlyoffice_odoo_dms
 #. odoo-javascript
@@ -155,6 +164,8 @@ msgid "Document name"
 msgstr "Nome do documento"
 
 #. module: onlyoffice_odoo_dms
+#. odoo-javascript
+#: code:addons/onlyoffice_odoo_dms/static/src/js/dms_editor_action.js:0
 #: model_terms:ir.ui.view,arch_db:onlyoffice_odoo_dms.view_dms_file_form_onlyoffice
 #: model_terms:ir.ui.view,arch_db:onlyoffice_odoo_dms.view_dms_file_list_onlyoffice
 msgid "Edit in ONLYOFFICE"
@@ -177,7 +188,9 @@ msgstr "Editor"
 #. module: onlyoffice_odoo_dms
 #: model:ir.model.fields,help:onlyoffice_odoo_dms.field_onlyoffice_dms_file_access_user__dms_access_level
 msgid "Effective DMS access level, used to limit available ONLYOFFICE roles."
-msgstr "Nível de acesso DMS efetivo, usado para limitar as funções ONLYOFFICE disponíveis."
+msgstr ""
+"Nível de acesso DMS efetivo, usado para limitar as funções ONLYOFFICE "
+"disponíveis."
 
 #. module: onlyoffice_odoo_dms
 #: model:ir.model.fields,help:onlyoffice_odoo_dms.field_dms_file__oo_effective_role
@@ -221,6 +234,9 @@ msgid "Form Filling"
 msgstr "Preenchimento de formulário"
 
 #. module: onlyoffice_odoo_dms
+#: model:ir.model.fields,field_description:onlyoffice_odoo_dms.field_dms_access_group__id
+#: model:ir.model.fields,field_description:onlyoffice_odoo_dms.field_dms_directory__id
+#: model:ir.model.fields,field_description:onlyoffice_odoo_dms.field_dms_file__id
 #: model:ir.model.fields,field_description:onlyoffice_odoo_dms.field_onlyoffice_dms_file_access_user__id
 msgid "ID"
 msgstr "ID"
@@ -231,8 +247,8 @@ msgid ""
 "Incremented each time a file is saved back from ONLYOFFICE. Used as part of "
 "the document cache key."
 msgstr ""
-"Incrementado cada vez que um arquivo é salvo do ONLYOFFICE. Usado como parte "
-"da chave de cache do documento."
+"Incrementado cada vez que um arquivo é salvo do ONLYOFFICE. Usado como parte"
+" da chave de cache do documento."
 
 #. module: onlyoffice_odoo_dms
 #: model:ir.model.fields,field_description:onlyoffice_odoo_dms.field_onlyoffice_dms_file_access_user__write_uid
@@ -243,6 +259,18 @@ msgstr "Última atualização por"
 #: model:ir.model.fields,field_description:onlyoffice_odoo_dms.field_onlyoffice_dms_file_access_user__write_date
 msgid "Last Updated on"
 msgstr "Última atualização em"
+
+#. module: onlyoffice_odoo_dms
+#. odoo-javascript
+#: code:addons/onlyoffice_odoo_dms/static/src/js/dms_file_onlyoffice.js:0
+msgid "New Document"
+msgstr "Novo Documento"
+
+#. module: onlyoffice_odoo_dms
+#. odoo-javascript
+#: code:addons/onlyoffice_odoo_dms/static/src/js/dms_file_onlyoffice.js:0
+msgid "New ONLYOFFICE Document"
+msgstr "Novo documento do ONLYOFFICE"
 
 #. module: onlyoffice_odoo_dms
 #: model:ir.model.fields.selection,name:onlyoffice_odoo_dms.selection__dms_access_group__oo_role__none
@@ -289,6 +317,12 @@ msgid "ONLYOFFICE Version"
 msgstr "Versão ONLYOFFICE"
 
 #. module: onlyoffice_odoo_dms
+#. odoo-javascript
+#: code:addons/onlyoffice_odoo_dms/static/src/js/dms_file_onlyoffice.js:0
+msgid "PDF Form"
+msgstr "Formulário PDF"
+
+#. module: onlyoffice_odoo_dms
 #: model_terms:ir.ui.view,arch_db:onlyoffice_odoo_dms.view_dms_file_form_onlyoffice
 msgid "Per-User Overrides"
 msgstr "Substituições por usuário"
@@ -300,6 +334,14 @@ msgid "Please enter a Document name."
 msgstr "Por favor, insira um nome para o documento."
 
 #. module: onlyoffice_odoo_dms
+#. odoo-javascript
+#: code:addons/onlyoffice_odoo_dms/static/src/js/dms_file_onlyoffice.js:0
+msgid "Presentation"
+msgstr "Apresentação"
+
+#. module: onlyoffice_odoo_dms
+#. odoo-javascript
+#: code:addons/onlyoffice_odoo_dms/static/src/js/dms_editor_action.js:0
 #: model_terms:ir.ui.view,arch_db:onlyoffice_odoo_dms.view_dms_file_form_onlyoffice
 #: model_terms:ir.ui.view,arch_db:onlyoffice_odoo_dms.view_dms_file_list_onlyoffice
 msgid "Preview in ONLYOFFICE"
@@ -336,6 +378,7 @@ msgstr ""
 
 #. module: onlyoffice_odoo_dms
 #: model:ir.model.fields.selection,name:onlyoffice_odoo_dms.selection__dms_access_group__oo_role__reviewer
+#: model:ir.model.fields.selection,name:onlyoffice_odoo_dms.selection__dms_directory__oo_link_access__reviewer
 #: model:ir.model.fields.selection,name:onlyoffice_odoo_dms.selection__dms_file__oo_effective_role__reviewer
 #: model:ir.model.fields.selection,name:onlyoffice_odoo_dms.selection__onlyoffice_dms_file_access_user__oo_dir_role__reviewer
 #: model:ir.model.fields.selection,name:onlyoffice_odoo_dms.selection__onlyoffice_dms_file_access_user__role__reviewer
@@ -347,6 +390,12 @@ msgstr "Revisor"
 #: code:addons/onlyoffice_odoo_dms/static/src/js/oo_role_select.js:0
 msgid "Role Select"
 msgstr "Seleção de função"
+
+#. module: onlyoffice_odoo_dms
+#. odoo-javascript
+#: code:addons/onlyoffice_odoo_dms/static/src/js/dms_file_onlyoffice.js:0
+msgid "Spreadsheet"
+msgstr "Planilha"
 
 #. module: onlyoffice_odoo_dms
 #. odoo-python

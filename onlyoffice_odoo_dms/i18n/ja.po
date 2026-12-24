@@ -20,26 +20,25 @@ msgstr ""
 #. module: onlyoffice_odoo_dms
 #: model_terms:ir.ui.view,arch_db:onlyoffice_odoo_dms.view_dms_file_kanban_onlyoffice
 msgid ""
-"<i class=\"fa fa-eye me-1\"/>\n"
+"<i class=\"oi me-1\" data-icon=\"visibility\" role=\"img\" aria-hidden=\"true\"/>\n"
 "                        Preview in ONLYOFFICE"
 msgstr ""
-"<i class=\"fa fa-eye me-1\"/>\n"
+"<i class=\"oi me-1\" data-icon=\"visibility\" role=\"img\" aria-hidden=\"true\"/>\n"
 "                        ONLYOFFICEでプレビュー"
 
 #. module: onlyoffice_odoo_dms
 #: model_terms:ir.ui.view,arch_db:onlyoffice_odoo_dms.view_dms_file_kanban_onlyoffice
 msgid ""
-"<i class=\"fa fa-pencil me-1\"/>\n"
+"<i class=\"oi oi-filled me-1\" data-icon=\"edit\" role=\"img\" aria-hidden=\"true\"/>\n"
 "                        Edit in ONLYOFFICE"
 msgstr ""
-"<i class=\"fa fa-pencil me-1\"/>\n"
+"<i class=\"oi oi-filled me-1\" data-icon=\"edit\" role=\"img\" aria-hidden=\"true\"/>\n"
 "                        ONLYOFFICEで編集"
 
 #. module: onlyoffice_odoo_dms
 #: model:ir.model.constraint,message:onlyoffice_odoo_dms.constraint_onlyoffice_dms_file_access_user_unique_user_file
 msgid "A user can only have one ONLYOFFICE role per DMS file."
-msgstr ""
-"ユーザーにはDMSファイルごとに1つのみのONLYOFFICEロールを割り当てられます。"
+msgstr "ユーザーにはDMSファイルごとに1つのみのONLYOFFICEロールを割り当てられます。"
 
 #. module: onlyoffice_odoo_dms
 #. odoo-javascript
@@ -104,8 +103,7 @@ msgid ""
 "Default ONLYOFFICE role for portal/public token access to files in this "
 "directory. 'None' inherits from the parent directory."
 msgstr ""
-"このディレクトリ内のファイルへのポータル/公開トークンアクセスのデフォルト"
-"ONLYOFFICEロール。「なし」は親ディレクトリから継承します。"
+"このディレクトリ内のファイルへのポータル/公開トークンアクセスのデフォルトONLYOFFICEロール。「なし」は親ディレクトリから継承します。"
 
 #. module: onlyoffice_odoo_dms
 #: model:ir.model.fields,help:onlyoffice_odoo_dms.field_dms_access_group__oo_role
@@ -113,17 +111,14 @@ msgid ""
 "Default ONLYOFFICE role granted to users in this access group. 'None' means "
 "fall back to the next resolution level."
 msgstr ""
-"このアクセスグループのユーザーに付与されるデフォルトのONLYOFFICEロール。「な"
-"し」は次の解決レベルにフォールバックすることを意味します。"
+"このアクセスグループのユーザーに付与されるデフォルトのONLYOFFICEロール。「なし」は次の解決レベルにフォールバックすることを意味します。"
 
 #. module: onlyoffice_odoo_dms
 #: model_terms:ir.ui.view,arch_db:onlyoffice_odoo_dms.view_dms_access_group_form_onlyoffice
 msgid ""
 "Default ONLYOFFICE role granted to users in this group. Overridden by per-"
 "file or per-user settings."
-msgstr ""
-"このグループのユーザーにデフォルトのONLYOFFICEロールが付与されました。ファイ"
-"ルごとまたはユーザーごとの設定で上書きされています。"
+msgstr "このグループのユーザーにデフォルトのONLYOFFICEロールが付与されました。ファイルごとまたはユーザーごとの設定で上書きされています。"
 
 #. module: onlyoffice_odoo_dms
 #: model:ir.model.fields,field_description:onlyoffice_odoo_dms.field_onlyoffice_dms_file_access_user__dms_perm_unlink
@@ -146,9 +141,18 @@ msgid "Directory Role"
 msgstr "ロールのディレクトリ"
 
 #. module: onlyoffice_odoo_dms
+#: model:ir.model.fields,field_description:onlyoffice_odoo_dms.field_dms_access_group__display_name
+#: model:ir.model.fields,field_description:onlyoffice_odoo_dms.field_dms_directory__display_name
+#: model:ir.model.fields,field_description:onlyoffice_odoo_dms.field_dms_file__display_name
 #: model:ir.model.fields,field_description:onlyoffice_odoo_dms.field_onlyoffice_dms_file_access_user__display_name
 msgid "Display Name"
 msgstr "表示名"
+
+#. module: onlyoffice_odoo_dms
+#. odoo-javascript
+#: code:addons/onlyoffice_odoo_dms/static/src/js/dms_file_onlyoffice.js:0
+msgid "Document"
+msgstr "ドキュメント"
 
 #. module: onlyoffice_odoo_dms
 #. odoo-javascript
@@ -157,6 +161,8 @@ msgid "Document name"
 msgstr "ドキュメント名"
 
 #. module: onlyoffice_odoo_dms
+#. odoo-javascript
+#: code:addons/onlyoffice_odoo_dms/static/src/js/dms_editor_action.js:0
 #: model_terms:ir.ui.view,arch_db:onlyoffice_odoo_dms.view_dms_file_form_onlyoffice
 #: model_terms:ir.ui.view,arch_db:onlyoffice_odoo_dms.view_dms_file_list_onlyoffice
 msgid "Edit in ONLYOFFICE"
@@ -179,8 +185,7 @@ msgstr "編集者"
 #. module: onlyoffice_odoo_dms
 #: model:ir.model.fields,help:onlyoffice_odoo_dms.field_onlyoffice_dms_file_access_user__dms_access_level
 msgid "Effective DMS access level, used to limit available ONLYOFFICE roles."
-msgstr ""
-"有効なDMSアクセスレベル。利用可能なONLYOFFICEロールの制限に使用されます。"
+msgstr "有効なDMSアクセスレベル。利用可能なONLYOFFICEロールの制限に使用されます。"
 
 #. module: onlyoffice_odoo_dms
 #: model:ir.model.fields,help:onlyoffice_odoo_dms.field_dms_file__oo_effective_role
@@ -192,9 +197,7 @@ msgstr "このファイルに対する現在のユーザーの有効なONLYOFFIC
 msgid ""
 "Effective ONLYOFFICE role from directory/group configuration (without per-"
 "user override)."
-msgstr ""
-"ディレクトリ/グループ設定からの有効なONLYOFFICEロール（ユーザーごとの上書き"
-"なし）。"
+msgstr "ディレクトリ/グループ設定からの有効なONLYOFFICEロール（ユーザーごとの上書きなし）。"
 
 #. module: onlyoffice_odoo_dms
 #. odoo-python
@@ -224,6 +227,9 @@ msgid "Form Filling"
 msgstr "フォーム入力"
 
 #. module: onlyoffice_odoo_dms
+#: model:ir.model.fields,field_description:onlyoffice_odoo_dms.field_dms_access_group__id
+#: model:ir.model.fields,field_description:onlyoffice_odoo_dms.field_dms_directory__id
+#: model:ir.model.fields,field_description:onlyoffice_odoo_dms.field_dms_file__id
 #: model:ir.model.fields,field_description:onlyoffice_odoo_dms.field_onlyoffice_dms_file_access_user__id
 msgid "ID"
 msgstr "ID"
@@ -233,9 +239,7 @@ msgstr "ID"
 msgid ""
 "Incremented each time a file is saved back from ONLYOFFICE. Used as part of "
 "the document cache key."
-msgstr ""
-"ONLYOFFICEからファイルが保存されるたびに増加します。ドキュメントキャッシュ"
-"キーの一部として使用されます。"
+msgstr "ONLYOFFICEからファイルが保存されるたびに増加します。ドキュメントキャッシュキーの一部として使用されます。"
 
 #. module: onlyoffice_odoo_dms
 #: model:ir.model.fields,field_description:onlyoffice_odoo_dms.field_onlyoffice_dms_file_access_user__write_uid
@@ -246,6 +250,18 @@ msgstr "最終更新者"
 #: model:ir.model.fields,field_description:onlyoffice_odoo_dms.field_onlyoffice_dms_file_access_user__write_date
 msgid "Last Updated on"
 msgstr "最終更新日"
+
+#. module: onlyoffice_odoo_dms
+#. odoo-javascript
+#: code:addons/onlyoffice_odoo_dms/static/src/js/dms_file_onlyoffice.js:0
+msgid "New Document"
+msgstr "新規ドキュメント"
+
+#. module: onlyoffice_odoo_dms
+#. odoo-javascript
+#: code:addons/onlyoffice_odoo_dms/static/src/js/dms_file_onlyoffice.js:0
+msgid "New ONLYOFFICE Document"
+msgstr "新規ONLYOFFICEドキュメント"
 
 #. module: onlyoffice_odoo_dms
 #: model:ir.model.fields.selection,name:onlyoffice_odoo_dms.selection__dms_access_group__oo_role__none
@@ -292,6 +308,12 @@ msgid "ONLYOFFICE Version"
 msgstr "ONLYOFFICEバージョン"
 
 #. module: onlyoffice_odoo_dms
+#. odoo-javascript
+#: code:addons/onlyoffice_odoo_dms/static/src/js/dms_file_onlyoffice.js:0
+msgid "PDF Form"
+msgstr "PDFフォーム"
+
+#. module: onlyoffice_odoo_dms
 #: model_terms:ir.ui.view,arch_db:onlyoffice_odoo_dms.view_dms_file_form_onlyoffice
 msgid "Per-User Overrides"
 msgstr "ユーザー別上書き"
@@ -303,6 +325,14 @@ msgid "Please enter a Document name."
 msgstr "ドキュメント名を入力してください。"
 
 #. module: onlyoffice_odoo_dms
+#. odoo-javascript
+#: code:addons/onlyoffice_odoo_dms/static/src/js/dms_file_onlyoffice.js:0
+msgid "Presentation"
+msgstr "プレゼンテーション"
+
+#. module: onlyoffice_odoo_dms
+#. odoo-javascript
+#: code:addons/onlyoffice_odoo_dms/static/src/js/dms_editor_action.js:0
 #: model_terms:ir.ui.view,arch_db:onlyoffice_odoo_dms.view_dms_file_form_onlyoffice
 #: model_terms:ir.ui.view,arch_db:onlyoffice_odoo_dms.view_dms_file_list_onlyoffice
 msgid "Preview in ONLYOFFICE"
@@ -328,21 +358,18 @@ msgstr "レコードアクセスグループ"
 #: model_terms:ir.ui.view,arch_db:onlyoffice_odoo_dms.view_dms_file_form_onlyoffice
 msgid ""
 "Resolution order: per-user override → access group role (inherited via\n"
-"                        DMS group cascade) → directory Internal Users "
-"(nearest ancestor) →\n"
-"                        DMS permissions fallback. Public Link and blanket "
-"defaults are\n"
+"                        DMS group cascade) → directory Internal Users (nearest ancestor) →\n"
+"                        DMS permissions fallback. Public Link and blanket defaults are\n"
 "                        configured on the directory."
 msgstr ""
-"解決順序: ユーザー別上書き → アクセスグループロール（DMSグループカスケードか"
-"ら\n"
+"解決順序: ユーザー別上書き → アクセスグループロール（DMSグループカスケードから\n"
 "                        継承）→ ディレクトリ内部ユーザー（最も近い祖先）→\n"
-"                        DMS権限フォールバック。公開リンクとデフォルト設定"
-"は\n"
+"                        DMS権限フォールバック。公開リンクとデフォルト設定は\n"
 "                        ディレクトリで設定されます。"
 
 #. module: onlyoffice_odoo_dms
 #: model:ir.model.fields.selection,name:onlyoffice_odoo_dms.selection__dms_access_group__oo_role__reviewer
+#: model:ir.model.fields.selection,name:onlyoffice_odoo_dms.selection__dms_directory__oo_link_access__reviewer
 #: model:ir.model.fields.selection,name:onlyoffice_odoo_dms.selection__dms_file__oo_effective_role__reviewer
 #: model:ir.model.fields.selection,name:onlyoffice_odoo_dms.selection__onlyoffice_dms_file_access_user__oo_dir_role__reviewer
 #: model:ir.model.fields.selection,name:onlyoffice_odoo_dms.selection__onlyoffice_dms_file_access_user__role__reviewer
@@ -354,6 +381,12 @@ msgstr "レビュアー"
 #: code:addons/onlyoffice_odoo_dms/static/src/js/oo_role_select.js:0
 msgid "Role Select"
 msgstr "ロール選択"
+
+#. module: onlyoffice_odoo_dms
+#. odoo-javascript
+#: code:addons/onlyoffice_odoo_dms/static/src/js/dms_file_onlyoffice.js:0
+msgid "Spreadsheet"
+msgstr "スプレッドシート"
 
 #. module: onlyoffice_odoo_dms
 #. odoo-python

@@ -49,7 +49,7 @@ repos:
       - id: oca-gen-addon-readme
         args:
           - --addons-dir=.
-          - --branch=18.0
+          - --branch=20.0
           - --org-name=OCA
           - --repo-name=dms
           - --if-source-changed

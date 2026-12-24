@@ -21,19 +21,19 @@ msgstr ""
 #. module: onlyoffice_odoo_dms
 #: model_terms:ir.ui.view,arch_db:onlyoffice_odoo_dms.view_dms_file_kanban_onlyoffice
 msgid ""
-"<i class=\"fa fa-eye me-1\"/>\n"
+"<i class=\"oi me-1\" data-icon=\"visibility\" role=\"img\" aria-hidden=\"true\"/>\n"
 "                        Preview in ONLYOFFICE"
 msgstr ""
-"<i class=\"fa fa-eye me-1\"/>\n"
+"<i class=\"oi me-1\" data-icon=\"visibility\" role=\"img\" aria-hidden=\"true\"/>\n"
 "                        Просмотреть в ONLYOFFICE"
 
 #. module: onlyoffice_odoo_dms
 #: model_terms:ir.ui.view,arch_db:onlyoffice_odoo_dms.view_dms_file_kanban_onlyoffice
 msgid ""
-"<i class=\"fa fa-pencil me-1\"/>\n"
+"<i class=\"oi oi-filled me-1\" data-icon=\"edit\" role=\"img\" aria-hidden=\"true\"/>\n"
 "                        Edit in ONLYOFFICE"
 msgstr ""
-"<i class=\"fa fa-pencil me-1\"/>\n"
+"<i class=\"oi oi-filled me-1\" data-icon=\"edit\" role=\"img\" aria-hidden=\"true\"/>\n"
 "                        Редактировать в ONLYOFFICE"
 
 #. module: onlyoffice_odoo_dms
@@ -146,9 +146,18 @@ msgid "Directory Role"
 msgstr "Роль в каталоге"
 
 #. module: onlyoffice_odoo_dms
+#: model:ir.model.fields,field_description:onlyoffice_odoo_dms.field_dms_access_group__display_name
+#: model:ir.model.fields,field_description:onlyoffice_odoo_dms.field_dms_directory__display_name
+#: model:ir.model.fields,field_description:onlyoffice_odoo_dms.field_dms_file__display_name
 #: model:ir.model.fields,field_description:onlyoffice_odoo_dms.field_onlyoffice_dms_file_access_user__display_name
 msgid "Display Name"
 msgstr "Отобразить имя"
+
+#. module: onlyoffice_odoo_dms
+#. odoo-javascript
+#: code:addons/onlyoffice_odoo_dms/static/src/js/dms_file_onlyoffice.js:0
+msgid "Document"
+msgstr "Документ"
 
 #. module: onlyoffice_odoo_dms
 #. odoo-javascript
@@ -157,6 +166,8 @@ msgid "Document name"
 msgstr "Имя документа"
 
 #. module: onlyoffice_odoo_dms
+#. odoo-javascript
+#: code:addons/onlyoffice_odoo_dms/static/src/js/dms_editor_action.js:0
 #: model_terms:ir.ui.view,arch_db:onlyoffice_odoo_dms.view_dms_file_form_onlyoffice
 #: model_terms:ir.ui.view,arch_db:onlyoffice_odoo_dms.view_dms_file_list_onlyoffice
 msgid "Edit in ONLYOFFICE"
@@ -221,6 +232,9 @@ msgid "Form Filling"
 msgstr "Заполнение форм"
 
 #. module: onlyoffice_odoo_dms
+#: model:ir.model.fields,field_description:onlyoffice_odoo_dms.field_dms_access_group__id
+#: model:ir.model.fields,field_description:onlyoffice_odoo_dms.field_dms_directory__id
+#: model:ir.model.fields,field_description:onlyoffice_odoo_dms.field_dms_file__id
 #: model:ir.model.fields,field_description:onlyoffice_odoo_dms.field_onlyoffice_dms_file_access_user__id
 msgid "ID"
 msgstr "ID"
@@ -243,6 +257,18 @@ msgstr "Автор последнего обновления"
 #: model:ir.model.fields,field_description:onlyoffice_odoo_dms.field_onlyoffice_dms_file_access_user__write_date
 msgid "Last Updated on"
 msgstr "Дата последнего обновления"
+
+#. module: onlyoffice_odoo_dms
+#. odoo-javascript
+#: code:addons/onlyoffice_odoo_dms/static/src/js/dms_file_onlyoffice.js:0
+msgid "New Document"
+msgstr "Новый документ"
+
+#. module: onlyoffice_odoo_dms
+#. odoo-javascript
+#: code:addons/onlyoffice_odoo_dms/static/src/js/dms_file_onlyoffice.js:0
+msgid "New ONLYOFFICE Document"
+msgstr "Новый документ ONLYOFFICE"
 
 #. module: onlyoffice_odoo_dms
 #: model:ir.model.fields.selection,name:onlyoffice_odoo_dms.selection__dms_access_group__oo_role__none
@@ -289,6 +315,12 @@ msgid "ONLYOFFICE Version"
 msgstr "Версия ONLYOFFICE"
 
 #. module: onlyoffice_odoo_dms
+#. odoo-javascript
+#: code:addons/onlyoffice_odoo_dms/static/src/js/dms_file_onlyoffice.js:0
+msgid "PDF Form"
+msgstr "PDF форма"
+
+#. module: onlyoffice_odoo_dms
 #: model_terms:ir.ui.view,arch_db:onlyoffice_odoo_dms.view_dms_file_form_onlyoffice
 msgid "Per-User Overrides"
 msgstr "Переопределения для каждого пользователя"
@@ -300,6 +332,14 @@ msgid "Please enter a Document name."
 msgstr "Пожалуйста, введите имя документа."
 
 #. module: onlyoffice_odoo_dms
+#. odoo-javascript
+#: code:addons/onlyoffice_odoo_dms/static/src/js/dms_file_onlyoffice.js:0
+msgid "Presentation"
+msgstr "Презентация"
+
+#. module: onlyoffice_odoo_dms
+#. odoo-javascript
+#: code:addons/onlyoffice_odoo_dms/static/src/js/dms_editor_action.js:0
 #: model_terms:ir.ui.view,arch_db:onlyoffice_odoo_dms.view_dms_file_form_onlyoffice
 #: model_terms:ir.ui.view,arch_db:onlyoffice_odoo_dms.view_dms_file_list_onlyoffice
 msgid "Preview in ONLYOFFICE"
@@ -338,6 +378,7 @@ msgstr ""
 
 #. module: onlyoffice_odoo_dms
 #: model:ir.model.fields.selection,name:onlyoffice_odoo_dms.selection__dms_access_group__oo_role__reviewer
+#: model:ir.model.fields.selection,name:onlyoffice_odoo_dms.selection__dms_directory__oo_link_access__reviewer
 #: model:ir.model.fields.selection,name:onlyoffice_odoo_dms.selection__dms_file__oo_effective_role__reviewer
 #: model:ir.model.fields.selection,name:onlyoffice_odoo_dms.selection__onlyoffice_dms_file_access_user__oo_dir_role__reviewer
 #: model:ir.model.fields.selection,name:onlyoffice_odoo_dms.selection__onlyoffice_dms_file_access_user__role__reviewer
@@ -349,6 +390,12 @@ msgstr "Рецензент"
 #: code:addons/onlyoffice_odoo_dms/static/src/js/oo_role_select.js:0
 msgid "Role Select"
 msgstr "Выбор роли"
+
+#. module: onlyoffice_odoo_dms
+#. odoo-javascript
+#: code:addons/onlyoffice_odoo_dms/static/src/js/dms_file_onlyoffice.js:0
+msgid "Spreadsheet"
+msgstr "Электронная таблица"
 
 #. module: onlyoffice_odoo_dms
 #. odoo-python

@@ -1,0 +1,3 @@
+id,name,model_id,group_id/id,operation,domain
+access_onlyoffice_dms_file_access_user_read,onlyoffice.dms.file.access.user.read,onlyoffice.dms.file.access.user,base.group_user,r,"[('file_id', 'access', 'read')]"
+access_onlyoffice_dms_file_access_user_write,onlyoffice.dms.file.access.user.write,onlyoffice.dms.file.access.user,base.group_user,cud,"[('file_id', 'access', 'write')]"

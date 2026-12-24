@@ -95,13 +95,13 @@
       <xpath expr="//div[@name='card_menu_Operations']" position="inside">
         <div role="menuitem" t-if="record.oo_is_editable.raw_value and !record.is_locked.raw_value">
           <a name="action_open_oo_editor" type="object">
-                        <i class="fa fa-pencil me-1" />
+                        <i class="oi oi-filled me-1" data-icon="edit" role="img" aria-hidden="true" />
                         Edit in ONLYOFFICE
                     </a>
         </div>
         <div role="menuitem" t-if="record.oo_is_viewable.raw_value">
           <a name="action_open_oo_preview" type="object">
-                        <i class="fa fa-eye me-1" />
+                        <i class="oi me-1" data-icon="visibility" role="img" aria-hidden="true" />
                         Preview in ONLYOFFICE
                     </a>
         </div>
@@ -125,14 +125,15 @@
         <button
           name="action_open_oo_editor"
           type="object"
-          icon="fa-pencil"
+          icon="edit"
+          icon_class="oi-filled"
           title="Edit in ONLYOFFICE"
           invisible="not oo_is_editable"
         />
         <button
           name="action_open_oo_preview"
           type="object"
-          icon="fa-eye"
+          icon="visibility"
           title="Preview in ONLYOFFICE"
           invisible="not oo_is_viewable"
         />

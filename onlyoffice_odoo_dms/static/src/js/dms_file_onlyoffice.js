@@ -4,38 +4,39 @@
  * License LGPL-3.0 or later (https://www.gnuorg/licenses/agpl.html).
  */
 
+import { FileKanbanController } from "@dms/js/views/file_kanban_controller.esm"
 import { FileKanbanView } from "@dms/js/views/file_kanban_view.esm"
+import { FileListController } from "@dms/js/views/file_list_controller.esm"
 import { FileListView } from "@dms/js/views/file_list_view.esm"
-import { Component, useState, useEffect } from "@odoo/owl"
+import { Component, proxy, signal, t, useOnChange, useProps } from "@odoo/owl"
 import { Dialog } from "@web/core/dialog/dialog"
 import { _t } from "@web/core/l10n/translation"
 import { rpc } from "@web/core/network/rpc"
 import { registry } from "@web/core/registry"
+import { KeepLast } from "@web/core/utils/concurrency"
 import { useService } from "@web/core/utils/hooks"
 import { patch } from "@web/core/utils/patch"
-import { KanbanController } from "@web/views/kanban/kanban_controller"
-import { ListController } from "@web/views/list/list_controller"
 
 const FORMATS = [
   {
     ext: "docx",
     icon: "docx.svg",
-    label: "Document",
+    label: _t("Document"),
   },
   {
     ext: "xlsx",
     icon: "xlsx.svg",
-    label: "Spreadsheet",
+    label: _t("Spreadsheet"),
   },
   {
     ext: "pptx",
     icon: "pptx.svg",
-    label: "Presentation",
+    label: _t("Presentation"),
   },
   {
     ext: "pdf",
     icon: "pdf.svg",
-    label: "PDF Form",
+    label: _t("PDF Form"),
   },
 ]
 
@@ -47,22 +48,23 @@ export class DmsCreateOnlyofficeDialog extends Component {
 
   static components = { Dialog }
 
-  static props = {
-    close: Function,
-    directoryId: Number,
-    onCreated: {
-      optional: true,
-      type: Function,
-    },
-  }
+  props = useProps({
+    close: t.function(),
+    directoryId: t.number(),
+    onCreated: t.function().optional(),
+  })
 
   setup() {
     this.notification = useService("notification")
-    this.state = useState({
+    this.state = proxy({
       format: "docx",
       loading: false,
-      title: "New Document",
+      title: _t("New Document"),
     })
+  }
+
+  get dialogTitle() {
+    return _t("New ONLYOFFICE Document")
   }
 
   get formats() {
@@ -100,7 +102,7 @@ export class DmsCreateOnlyofficeDialog extends Component {
 
 registry.category("dialogs").add("onlyoffice_dms_create_dialog", DmsCreateOnlyofficeDialog)
 
-// ── Patch list + kanban controllers to expose openCreateOnlyofficeDialog ──────
+// ── Patch the DMS list + kanban controllers to expose openCreateOnlyofficeDialog ──
 
 function createOnlyofficeCreateExtension() {
   return {
@@ -148,31 +150,29 @@ function createOnlyofficeCreateExtension() {
     setup() {
       super.setup()
       this.dialogService = useService("dialog")
-      if (!this.notification) {
-        this.notification = useService("notification")
-      }
-      const orm = useService("orm")
-      this.ooState = useState({ canCreate: false })
+      this.ooCanCreate = signal(false)
+      const keepLast = new KeepLast()
 
-      useEffect(
-        () => {
-          const directoryId = this._ooGetDirectoryId()
-          if (directoryId === false) {
-            this.ooState.canCreate = false
-            return
-          }
-          orm.read("dms.directory", [directoryId], ["permission_create"]).then((result) => {
-            this.ooState.canCreate = result[0]?.permission_create || false
-          })
+      const readCanCreate = async (directoryId) => {
+        if (directoryId === false) {
+          return false
+        }
+        const [directory] = await this.orm.read("dms.directory", [directoryId], ["permission_create"])
+        return directory?.permission_create || false
+      }
+
+      useOnChange(
+        () => [this._ooGetDirectoryId()],
+        async (directoryId) => {
+          this.ooCanCreate.set(await keepLast.add(readCanCreate(directoryId)))
         },
-        () => [this.props.domain],
       )
     },
   }
 }
 
-patch(ListController.prototype, createOnlyofficeCreateExtension())
-patch(KanbanController.prototype, createOnlyofficeCreateExtension())
+patch(FileListController.prototype, createOnlyofficeCreateExtension())
+patch(FileKanbanController.prototype, createOnlyofficeCreateExtension())
 
 // Point the DMS views at our extended button templates
 FileListView.buttonTemplate = "onlyoffice_odoo_dms.ListButtonsExtension"
